@@ -199,11 +199,6 @@ canvas.av{width:30px;height:30px;image-rendering:pixelated;border:1px solid #000
   box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -3px 0 #4d1b06;
 }
 
-.mc-btn.lan-btn{
-  background:linear-gradient(180deg, #2b6cb0, #1e4e8c);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -3px 0 #102a4c;
-}
-
 .menu-row-2{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -362,21 +357,13 @@ canvas.av{width:30px;height:30px;image-rendering:pixelated;border:1px solid #000
 .card ul{padding-left:18px}
 small{color:var(--muted);display:block}
 .opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-select,input[type=text],input[type=number],textarea.lan-code{
+select,input[type=text],input[type=number]{
   background:#141414;
   color:var(--text);
   border:1px solid var(--border);
   padding:7px 9px;
   font:inherit;
   max-width:165px;
-}
-textarea.lan-code{
-  width:100%;
-  max-width:100%;
-  min-height:74px;
-  font:11px/1.35 monospace;
-  resize:vertical;
-  margin-top:8px;
 }
 button.b,label.b{
   background:#3a3a3a;
@@ -720,14 +707,12 @@ button.b:active{filter:brightness(.85)}
 #video-settings-mount .sod-main{overflow-y:auto;max-height:56vh}
 #video-settings-mount .sod-foot{justify-content:flex-end}
 #video-settings-mount #sod-done{display:none}
-#resources-settings-mount .card,#skin-settings-mount .card,#account-settings-mount .card,#modrinth-settings-mount .card,#news-settings-mount .card,#lan-settings-mount .card{margin:10px 0;background:#3b3d3f;border-color:#252729}
+#resources-settings-mount .card,#skin-settings-mount .card,#account-settings-mount .card,#modrinth-settings-mount .card,#news-settings-mount .card .card{margin:10px 0;background:#3b3d3f;border-color:#252729}
 #resources-settings-mount .card>h3:first-child,#skin-settings-mount .card>h3:first-child,#account-settings-mount .card>h3:first-child,#modrinth-settings-mount .card>h3:first-child,#news-settings-mount .card>h3:first-child,#lan-settings-mount .card>h3:first-child{display:none}
 #resources-settings-mount #pl,#modrinth-settings-mount #mr-list{max-height:48vh;overflow:auto}
 #skin-settings-mount .sk{gap:12px}
 @media(max-width:620px){#video-settings-mount .sod-side{width:112px;min-width:100px}#video-settings-mount .sod-cat{font-size:11px;padding:8px 7px}#video-settings-mount .sod-body{min-height:360px;max-height:58vh}}
 
-.lan-mode-btn[aria-pressed="true"]{background:var(--green);border-color:var(--green-light);color:#fff;box-shadow:0 0 0 1px var(--green-light) inset}
-.lan-mode-btn{flex:1;min-width:145px;white-space:normal}
 </style>
 <!-- Three.js dimuat saat dibutuhkan melalui beberapa CDN cadangan agar launcher tidak macet saat awal dibuka. -->
 <script>
@@ -801,7 +786,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   <div class="bottom-bar">
     <span>Minevex Launcher • Sandbox WebGL By Aisyar MC</span>
-    <span>v1.4.7 &bull; Dual Mode Mabar</span>
+    <span>v1.4.7 &bull; Minevex Launcher</span>
   </div>
 
   <!-- Modal Sub-Halaman -->
@@ -817,36 +802,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       </div>
 
       <div class="modal-body">
-        <section id="lan" class="tab" hidden>
-          <div class="card">
-            <h3>Mabar Minevex</h3>
-            <p>Status koneksi: <b id="lan-st">Terputus</b></p>
-            <div class="opts" role="group" aria-label="Mode Mabar" style="gap:8px;margin-top:10px">
-              <button class="b lan-mode-btn" id="lan-mode-same" type="button" aria-pressed="false">Satu Perangkat (Pakai Tab)</button>
-              <button class="b lan-mode-btn" id="lan-mode-devices" type="button" aria-pressed="true">Perangkat Berbeda</button>
-            </div>
-            <p id="lan-mode-help" style="margin-top:8px;color:#bbb">Gunakan dua perangkat berbeda. Host membuka dunia, lalu teman bergabung memakai kode 6 digit.</p>
-            <p style="margin-top:6px"><b>Jadi Host:</b> Masuk dulu ke dunia yang ingin dimainkan, lalu buka menu Jeda → <b>Mabar LAN</b>.</p>
-          </div>
-          <div class="card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <h3>Dunia LAN Terdeteksi (Sekali Klik)</h3>
-              <button class="b" id="lan-scan-btn">Cari Ulang</button>
-            </div>
-            <p>Room LAN yang sedang terbuka akan muncul otomatis di sini seperti tab LAN Minecraft:</p>
-            <div id="lan-auto-list" style="margin-top:8px"><small>Memindai room LAN...</small></div>
-          </div>
-          <div class="card">
-            <h3>Gabung Pakai Kode Manual (Opsional)</h3>
-            <p>Atau masukkan <b>6 digit kode room</b> secara manual jika room belum muncul di daftar:</p><br>
-            <div class="opts">
-              <input type="text" id="lan-join-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="000000" style="font:900 22px monospace;letter-spacing:6px;text-align:center;width:170px;max-width:170px">
-              <button class="b" id="lan-join-btn" style="background:var(--green);border-color:var(--green-light)">Gabung Dunia</button>
-            </div>
-            <p id="lan-join-msg" style="margin-top:8px;color:#ffd84d"></p>
-          </div>
-        </section>
-
         <section id="news" class="tab" hidden>
           <div class="card">
             <h3>Pembaruan v1.4.7 — Minevex Launcher</h3>
@@ -869,9 +824,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             </ul>
           </div>
           <div class="card">
-            <h3>Riwayat v1.2 — Mabar LAN, Survival &amp; Sodium</h3>
+            <h3>Riwayat v1.2 — Survival &amp; Sodium</h3>
             <ul>
-              <li><b>Mabar LAN:</b> Hubungkan perangkat di jaringan lokal melalui koneksi WebRTC peer-to-peer.</li>
               <li><b>Mode Survival:</b> Bar nyawa dan kelaparan, hewan, serta monster malam hari.</li>
               <li><b>Furnace:</b> Memasak daging mentah menjadi daging matang.</li>
               <li><b>Auto-Jump:</b> Melompat otomatis saat berjalan menabrak balok setinggi satu blok.</li>
@@ -982,7 +936,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
               <button class="ore-nav-item" data-setting-page="controller"><span>🎮</span>Controller</button>
               <button class="ore-nav-item" data-setting-page="touch"><span>▣</span>Sentuh</button>
               <div class="ore-nav-caption">Sosial</div>
-              <button class="ore-nav-item" data-setting-page="party"><span>▦</span>Mabar LAN</button>
               <div class="ore-nav-caption">Umum</div>
               <button class="ore-nav-item" data-setting-page="general"><span>⚙</span>Umum</button>
               <button class="ore-nav-item" data-setting-page="video"><span>▧</span>Video</button>
@@ -1007,7 +960,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
               <div class="ore-setting-page" data-setting-content="keyboard" hidden><div class="ore-page-title">KEYBOARD &amp; MOUSE</div><div class="ore-page-sub">Pengaturan input keyboard dan mouse</div><div class="ore-setting-row"><div><b>Kontrol keyboard</b><small>Gunakan WASD untuk bergerak dan mouse untuk melihat</small></div><span class="ore-tag">Default</span></div></div>
               <div class="ore-setting-page" data-setting-content="controller" hidden><div class="ore-page-title">CONTROLLER</div><div class="ore-page-sub">Pengaturan gamepad</div><div class="ore-setting-row"><div><b>Controller</b><small>Gamepad dapat digunakan jika didukung perangkat</small></div><span class="ore-tag">Otomatis</span></div></div>
               <div class="ore-setting-page" data-setting-content="touch" hidden><div class="ore-page-title">SENTUH</div><div class="ore-page-sub">Pengaturan kontrol layar sentuh</div><div class="ore-setting-row"><div><b>Kontrol sentuh</b><small>Joystick dan tombol aksi ditampilkan saat bermain di HP</small></div><span class="ore-tag">Aktif</span></div></div>
-              <div class="ore-setting-page" data-setting-content="party" hidden><div class="ore-page-title">MABAR LAN</div><div class="ore-page-sub">Cari room teman, gabung dengan kode 6 digit, atau buka dunia lalu jadikan host</div><div id="lan-settings-mount"></div></div>
               <div class="ore-setting-page" data-setting-content="general" hidden><div class="ore-page-title">UMUM</div><div class="ore-page-sub">Pengaturan umum permainan</div><div class="ore-setting-row"><div><b>Lompat Otomatis</b><small>Karakter melompat otomatis saat mendekati blok</small></div><button class="ore-action" id="aj2"></button></div><div class="ore-setting-row"><div><b>Lama sehari</b><small>Atur durasi siklus siang dan malam</small></div><button class="ore-action" id="dl"></button></div></div>
               <div class="ore-setting-page" data-setting-content="video" hidden><div class="ore-page-title">VIDEO</div><div class="ore-page-sub">Pengaturan grafis dan performa Sodium</div><div id="video-settings-mount"></div></div>
               <div class="ore-setting-page" data-setting-content="audio" hidden><div class="ore-page-title">AUDIO</div><div class="ore-page-sub">Pengaturan suara</div><div class="ore-setting-row"><div><b>Audio game</b><small>Kontrol volume suara tersedia sesuai kemampuan browser</small></div><span class="ore-tag">Browser</span></div></div>
@@ -1117,29 +1069,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     </div>
   </div>
 
-  <!-- Modal Mabar LAN di Dalam World -->
-  <div id="lan-game" hidden style="position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:12">
-    <div class="ip">
-      <h3>&#128225; Mabar LAN (World Ini)</h3>
-      <small>Bagikan kode 6 digit ini ke teman di Wi-Fi / Hotspot yang sama agar masuk ke world ini.</small>
-      <div style="margin:14px 0;padding:12px;background:#141414;border:2px solid var(--green-light)">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px">KODE ROOM (6 DIGIT)</div>
-        <div id="lan-room-code" style="font:900 30px monospace;letter-spacing:8px;color:#ffd84d">------</div>
-      </div>
-      <p id="lan-game-st" style="font-size:12px;color:#b0b0b0;margin-bottom:12px">Menunggu teman bergabung...</p>
-      <div class="opts" style="justify-content:center;margin-bottom:10px">
-        <button class="b" id="lan-room-copy">Salin Kode</button>
-        <button class="b" id="lan-room-new">Buat Kode Baru</button>
-      </div>
-      <button class="b" id="lan-game-close">Kembali ke Game</button>
-    </div>
-  </div>
-
   <!-- Menu Jeda -->
   <div id="pz" hidden>
     <h2>Dijeda</h2>
     <button class="b" id="rsm">Lanjutkan</button>
-    <button class="b" id="lan-open-world" style="background:#1e4e8c;border-color:#4a90e2">&#128225; Mabar LAN (Kode 6 Digit)</button>
     <button class="b" id="aj"></button>
     <button class="b" id="sod-open2" style="background:#1f3319;border-color:var(--green-light)">&#9881; Sodium Options...</button>
     <button class="b" id="ex">Keluar ke launcher</button>
@@ -1177,11 +1110,10 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Move the actual existing feature panels into their OreUI categories. Moving (not cloning)
 // preserves all IDs, file inputs, canvases, and their existing event handlers.
 (function mountFeaturePages(){
-  const moves=[['pk','resources-settings-mount'],['skin','skin-settings-mount'],['acc','account-settings-mount'],['mr','modrinth-settings-mount'],['news','news-settings-mount'],['lan','lan-settings-mount']];
+  const moves=[['pk','resources-settings-mount'],['skin','skin-settings-mount'],['acc','account-settings-mount'],['mr','modrinth-settings-mount'],['news','news-settings-mount']];
   for(const [sectionId,mountId] of moves){
     const section=document.getElementById(sectionId),mount=document.getElementById(mountId);
-    // Pindahkan SEMUA isi section, bukan hanya card pertama. Khusus LAN ada
-    // tiga panel (status/scan/kode gabung) yang sebelumnya tertinggal.
+    // Pindahkan seluruh panel fitur ke kategori pengaturan terkait.
     if(section&&mount){
       while(section.firstChild)mount.appendChild(section.firstChild);
       section.hidden=true;
@@ -2947,11 +2879,10 @@ function attackMob(ex,ey,ez,dx,dy,dz){
   best.hurtT=0.25;
   best.vy=4.5;
   best.x+=dx*0.6;best.z+=dz*0.6;
-  const mobId=best.netId||'mob';
-  if(best.hp<=0){
+    if(best.hp<=0){
     const idx=mobs.indexOf(best);
     if(idx>=0){scene.remove(best.g);mobs.splice(idx,1)}
-    sendLan({t:'mob_hit',id:mobId,dead:true});
+
     if(best.type=='sheep'){
       const qty=1+Math.floor(Math.random()*2);
       addItem(16,qty);
@@ -2965,645 +2896,11 @@ function attackMob(ex,ey,ez,dx,dy,dz){
       msg('Zombie dikalahkan!');
     }
   }else{
-    sendLan({t:'mob_hit',id:mobId,dead:false,hp:best.hp});
+
     msg(MOB_CFG[best.type].name+' (HP: '+Math.max(0,Math.ceil(best.hp))+')');
   }
   return true;
 }
-
-/* ===== Mabar LAN (Auto-Discovery ala MC Ori + Kode 6 Digit + Sync Mob & Waktu) ===== */
-let pc=null,dc=null,lanRole=null,lanSyncT=0,mobSyncT=0,peerMesh=null,lanCode='',lanPoll=null,bcChan=null;
-let lanMode='devices';
-const lanTabId='tab_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
-let lanAnnounceTimer=null, lanDiscChan=null, discoveredRooms={};
-
-function setLanStatus(txt,color='#b0b0b0'){
-  const el=$('#lan-st');
-  if(el){el.textContent=txt;el.style.color=color}
-  const el2=$('#lan-game-st');
-  if(el2){el2.textContent=txt;el2.style.color=color}
-}
-
-let peerParts={};
-function applyPeerSkin(dataUrl, slim=false){
-  if(!peerMesh)return;
-  const img=new Image();
-  const applyImg=im=>{
-    const aw=slim?3:4, ax=slim?5.5:6;
-    while(peerMesh.children.length)peerMesh.remove(peerMesh.children[0]);
-    const tx=new THREE.Texture(im);tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.needsUpdate=true;
-    const mat=new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.5});
-    const mk=(w,h,d,u,v,ou,ov,x,y,oy)=>{
-      const g=new THREE.Group();g.position.set(x*K,y*K,0);
-      [[u,v,0],[ou,ov,1]].forEach(([p,q,gr])=>{
-        const me=new THREE.Mesh(box(w,h,d,p,q,gr),mat);
-        me.castShadow=true;me.position.y=oy*K;g.add(me);
-      });
-      peerMesh.add(g);return g;
-    };
-    peerParts={
-      h:mk(8,8,8,0,0,32,0,0,24,4),
-      b:mk(8,12,4,16,16,16,32,0,24,-6),
-      ra:mk(aw,12,4,40,16,40,32,-ax,24,-6),
-      la:mk(aw,12,4,32,48,48,48,ax,24,-6),
-      rl:mk(4,12,4,0,16,0,32,-2,12,-6),
-      ll:mk(4,12,4,16,48,0,48,2,12,-6)
-    };
-  };
-  if(dataUrl){img.onload=()=>applyImg(img);img.onerror=()=>applyImg(DS);img.src=dataUrl}
-  else applyImg(DS);
-}
-
-function createPeerAvatar(){
-  if(peerMesh){scene.remove(peerMesh);peerMesh=null}
-  const g=new THREE.Group();
-  g.visible=false;
-  scene.add(g);
-  peerMesh=g;
-  applyPeerSkin(null,false);
-}
-
-function sendLan(obj){
-  if(dc && dc.readyState=='open'){
-    try{dc.send(JSON.stringify(obj))}catch(e){}
-  }else if(bcChan && lanCode){
-    try{bcChan.postMessage({room:lanCode,from:lanTabId,payload:obj})}catch(e){}
-  }
-}
-
-/* Auto-discovery room LAN (BroadcastChannel + localStorage + relay publik) */
-function renderDiscoveredRooms(){
-  const box=$('#lan-auto-list');
-  if(!box)return;
-  const now=Date.now();
-  const list=Object.values(discoveredRooms).filter(r=>now-r.seen<12000);
-  if(!list.length){
-    box.innerHTML='<small>Belum ada room LAN aktif terdeteksi. Pastikan Host sudah membuka Mabar LAN di dalam world.</small>';
-    return;
-  }
-  box.innerHTML='';
-  for(const r of list){
-    const row=document.createElement('div');
-    row.className='row on';
-    row.innerHTML='<div><b></b><small></small></div><button class="b" style="background:var(--green);border-color:var(--green-light)">Gabung</button>';
-    row.querySelector('b').textContent=(r.worldName||'Dunia LAN')+' — '+r.hostName;
-    row.querySelector('small').textContent='Kode: '+r.code+' | '+(r.sv?'Survival':'Kreatif')+' | Siap bergabung';
-    row.querySelector('button').onclick=()=>joinLanByCode(r.code);
-    box.append(row);
-  }
-}
-
-function registerDiscoveredRoom(info){
-  if(!info||!info.code||info.hostUuid===cur().uuid)return;
-  discoveredRooms[info.code]={...info,seen:Date.now()};
-  try{localStorage.setItem('bc_lan_rooms_v3',JSON.stringify(discoveredRooms))}catch(e){}
-  renderDiscoveredRooms();
-}
-
-async function scanLanRooms(){
-  try{
-    const raw=localStorage.getItem('bc_lan_rooms_v3');
-    if(raw){
-      const parsed=JSON.parse(raw);
-      for(const k in parsed)registerDiscoveredRoom(parsed[k]);
-    }
-  }catch(e){}
-  if(lanDiscChan){
-    try{lanDiscChan.postMessage({t:'discover_req',from:cur().uuid})}catch(e){}
-  }
-  try{
-    const ctrl=new AbortController();
-    const tid=setTimeout(()=>ctrl.abort(),1200);
-    const r=await fetch('https://ntfy.sh/blockcraft-lan-rooms-v3/json?poll=1&since=30s',{signal:ctrl.signal});
-    clearTimeout(tid);
-    if(r.ok){
-      const lines=(await r.text()).trim().split('\n').filter(Boolean);
-      for(const ln of lines){
-        try{
-          const j=JSON.parse(ln);
-          if(j&&j.message){
-            const info=JSON.parse(j.message);
-            if(info&&info.code)registerDiscoveredRoom(info);
-          }
-        }catch(e){}
-      }
-    }
-  }catch(e){}
-  renderDiscoveredRooms();
-}
-
-function broadcastHostRoom(){
-  if(!lanCode||lanRole!=='host'||!wd)return;
-  const info={
-    code:lanCode,
-    hostUuid:cur().uuid,
-    hostName:cur().name,
-    worldName:(cw&&cw.name)||'Dunia Host',
-    sv:!!isSv,
-    ts:Date.now()
-  };
-  try{
-    const curRooms=JSON.parse(localStorage.getItem('bc_lan_rooms_v3')||'{}');
-    curRooms[lanCode]=info;
-    localStorage.setItem('bc_lan_rooms_v3',JSON.stringify(curRooms));
-  }catch(e){}
-  if(lanDiscChan){
-    try{lanDiscChan.postMessage({t:'announce',room:info})}catch(e){}
-  }
-  const ctrl=new AbortController();
-  const tid=setTimeout(()=>ctrl.abort(),1200);
-  fetch('https://ntfy.sh/blockcraft-lan-rooms-v3',{
-    method:'POST',
-    body:JSON.stringify(info),
-    signal:ctrl.signal
-  }).catch(()=>{}).finally(()=>clearTimeout(tid));
-}
-
-function initDiscoveryChannel(){
-  if(lanDiscChan)return;
-  if('BroadcastChannel' in window){
-    lanDiscChan=new BroadcastChannel('bc_lan_discovery_v3');
-    lanDiscChan.onmessage=e=>{
-      const d=e.data;
-      if(!d)return;
-      if(d.t=='announce' && d.room)registerDiscoveredRoom(d.room);
-      if(d.t=='discover_req' && lanRole=='host' && lanCode && d.from!==cur().uuid)broadcastHostRoom();
-    };
-  }
-  setInterval(()=>{
-    if(lanRole=='host' && lanCode)broadcastHostRoom();
-    else if(!$('#lan').hidden)scanLanRooms();
-  },2500);
-}
-initDiscoveryChannel();
-
-async function handleLanMsg(raw){
-  let m=typeof raw=='string'?null:raw;
-  if(!m){try{m=JSON.parse(raw)}catch(e){return}}
-  if(!m||!m.t)return;
-
-  if(m.t=='world_init'){
-    isSv=!!m.sv;
-    wd=unrle(m.d);
-    if(!ren)init();
-    mkPlayer(await skinImg(cur()),cur().slim);
-    if(m.skin!==undefined)applyPeerSkin(m.skin,!!m.slim);
-    if(typeof m.tm=='number')tm=m.tm;
-    build();
-    initSurvivalMobs();
-    if(Array.isArray(m.mobs))applyMobsSnapshot(m.mobs);
-    updateSvHUD();
-    {const sx=Math.floor(W/2),sz=Math.floor(Dp/2);px=sx+.5;pz=sz+.5;let y=H-1;while(y>0&&!gt(sx,y-1,sz))y--;py=y;vx=vy=vz=0}
-    closeModal();
-    $('#L').hidden=true;$('#G').hidden=false;
-    if(ren&&cam){ren.setSize(Math.max(1,innerWidth),Math.max(1,innerHeight));cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-    hotbar();
-    last=performance.now();pause(false);lock();
-    if(!running){running=true;requestAnimationFrame(loop)}
-    msg('Terhubung ke dunia LAN '+m.hostName+'!');
-  }else if(m.t=='req_init' && lanRole=='host' && wd){
-    sendWorldDataToPeer();
-  }else if(m.t=='skin'){
-    applyPeerSkin(m.skin||null,!!m.slim);
-  }else if(m.t=='pos'){
-    if(peerMesh){
-      peerMesh.visible=true;
-      peerMesh.position.set(m.x,m.y,m.z);
-      peerMesh.rotation.y=m.yaw;
-      if(typeof m.sw==='number' && peerParts.ra){
-        peerParts.ra.rotation.x=m.sw;
-        peerParts.la.rotation.x=-m.sw;
-        peerParts.rl.rotation.x=-m.sw;
-        peerParts.ll.rotation.x=m.sw;
-      }
-      if(typeof m.pitch==='number' && peerParts.h){
-        peerParts.h.rotation.x=-m.pitch;
-      }
-    }
-  }else if(m.t=='blk'){
-    if(wd){
-      st(m.x,m.y,m.z,m.v);
-      build();
-    }
-  }else if(m.t=='mob_sync' && lanRole=='guest' && isSv){
-    if(typeof m.tm=='number')tm=Math.abs(m.tm-tm)>0.03?m.tm:tm;
-    applyMobsSnapshot(m.mobs);
-  }else if(m.t=='mob_hit' && lanRole=='host' && isSv){
-    const targetMob=mobs.find(x=>(x.netId||'mob')===m.id);
-    if(targetMob){
-      if(m.dead){
-        const idx=mobs.indexOf(targetMob);
-        if(idx>=0){scene.remove(targetMob.g);mobs.splice(idx,1)}
-      }else if(typeof m.hp=='number'){
-        targetMob.hp=m.hp;
-        targetMob.hurtT=0.25;
-      }
-    }
-  }else if(m.t=='chat'){
-    msg((m.from||'Teman')+': '+m.text);
-  }
-}
-
-function setupDataChannel(channel){
-  dc=channel;
-  dc.onopen=()=>{
-    clearInterval(lanPoll);
-    setLanStatus('Terhubung LAN!','#52ad36');
-    if(lanRole=='host' && wd){
-      sendWorldDataToPeer(channel);
-      if(!$('#lan-game').hidden){
-        $('#lan-game').hidden=true;
-        pause(false);lock();
-      }
-    }
-    sendLan({t:'skin',skin:cur().skin||null,slim:!!cur().slim});
-  };
-  dc.onclose=()=>{
-    setLanStatus('Terputus','#e66');
-    if(peerMesh)peerMesh.visible=false;
-  };
-  dc.onmessage=e=>handleLanMsg(e.data);
-}
-
-/* Signaling 6 Digit Cepat (BroadcastChannel + localStorage + relay publik) */
-const sigKey=(code,slot)=>'bc_lan_v2_'+code+'_'+slot;
-let lanWorldChunks={}, lanPeerJoinedOnce=false;
-
-function parseRelayLines(txt){
-  const lines=txt.trim().split('\n').filter(Boolean);
-  for(let i=lines.length-1;i>=0;i--){
-    try{
-      const j=JSON.parse(lines[i]);
-      if(j&&j.message)return JSON.parse(j.message);
-    }catch(e){}
-  }
-  return null;
-}
-
-async function sigPut(code,slot,data){
-  const raw=JSON.stringify({ts:Date.now(),data});
-  try{localStorage.setItem(sigKey(code,slot),raw)}catch(e){}
-  if(bcChan){
-    try{bcChan.postMessage({room:code,from:lanTabId,payload:{t:'sig',slot,raw}})}catch(e){}
-  }
-  // Jangan menunggu relay publik: POST tetap dikirim, tetapi tidak mengunci UI.
-  const ctrl=new AbortController();
-  const tid=setTimeout(()=>ctrl.abort(),1800);
-  fetch('https://ntfy.sh/blockcraft-lan-v2-'+code+'-'+slot,{
-    method:'POST',body:raw,signal:ctrl.signal,keepalive:true
-  }).catch(()=>{}).finally(()=>clearTimeout(tid));
-  return true;
-}
-
-async function sigGet(code,slot,minTs=0){
-  /* 1) localStorage dulu (paling cepat, same-browser / shared storage) */
-  try{
-    const loc=localStorage.getItem(sigKey(code,slot));
-    if(loc){
-      const p=JSON.parse(loc);
-      if(p&&p.data&&(!minTs||p.ts>=minTs))return p;
-    }
-  }catch(e){}
-  /* 2) relay publik */
-  const ctrl=new AbortController();
-  const tid=setTimeout(()=>ctrl.abort(),420);
-  try{
-    const r=await fetch('https://ntfy.sh/blockcraft-lan-v2-'+code+'-'+slot+'/json?poll=1&since=5m',{signal:ctrl.signal});
-    clearTimeout(tid);
-    if(r.ok){
-      const parsed=parseRelayLines(await r.text());
-      if(parsed&&parsed.data&&(!minTs||parsed.ts>=minTs)){
-        try{localStorage.setItem(sigKey(code,slot),JSON.stringify(parsed))}catch(e){}
-        return parsed;
-      }
-    }
-  }catch(e){clearTimeout(tid)}
-  return null;
-}
-
-function initBroadcastLAN(code){
-  if(bcChan)try{bcChan.close()}catch(e){}
-  if('BroadcastChannel' in window){
-    bcChan=new BroadcastChannel('bc_lan_v2_'+code);
-    bcChan.onmessage=e=>{
-      if(!e.data||e.data.room!==code||e.data.from===lanTabId)return;
-      const p=e.data.payload;
-      if(p&&p.t=='sig'&&p.raw){
-        try{localStorage.setItem(sigKey(code,p.slot),p.raw)}catch(err){}
-        return;
-      }
-      setLanStatus('Terhubung LAN (Lokal)!','#52ad36');
-      handleLanMsg(p);
-    };
-  }
-}
-
-function sendWorldDataToPeer(targetChannel=null){
-  if(!wd)return;
-  const ch=(targetChannel && targetChannel.readyState=='open')?targetChannel:dc;
-  const dStr=rle(wd);
-  const chunkSize=24000; /* chunk lebih besar = lebih sedikit pesan = join lebih cepat */
-  const total=Math.max(1,Math.ceil(dStr.length/chunkSize));
-  const transferId=Date.now()+'_'+Math.floor(Math.random()*999);
-  const meta={
-    t:'world_meta',
-    id:transferId,
-    total,
-    hostName:cur().name,
-    skin:cur().skin||null,
-    slim:!!cur().slim,
-    sv:isSv,
-    tm:tm,
-    W,Dp,H,
-    mobs:isSv?exportMobsSnapshot():[]
-  };
-  const push=obj=>{
-    if(ch && ch.readyState=='open'){try{ch.send(JSON.stringify(obj));return true}catch(e){}}
-    if(bcChan && lanCode){try{bcChan.postMessage({room:lanCode,from:lanTabId,payload:obj});return true}catch(e){}}
-    return false;
-  };
-  push(meta);
-  for(let idx=0;idx<total;idx++){
-    push({
-      t:'world_chunk',
-      id:transferId,
-      idx,
-      total,
-      c:dStr.slice(idx*chunkSize,(idx+1)*chunkSize)
-    });
-  }
-}
-
-async function finishWorldLoad(m){
-  isSv=!!m.sv;
-  applyWorldDims(m.W||64,m.Dp||64,m.H||40);
-  if(sunL){sunL.target.position.set(W/2,H*.4,Dp/2)}
-  wd=unrle(m.d);
-  if(!ren)init();
-  mkPlayer(await skinImg(cur()),cur().slim);
-  if(m.skin!==undefined)applyPeerSkin(m.skin,!!m.slim);
-  tm=m.tm||.2;
-  build();
-  initSurvivalMobs();
-  if(Array.isArray(m.mobs) && m.mobs.length)applyMobsSnapshot(m.mobs);
-  updateSvHUD();
-  {const sx=Math.floor(W/2),sz=Math.floor(Dp/2);px=sx+.5;pz=sz+.5;let y=H-1;while(y>0&&!gt(sx,y-1,sz))y--;py=y;vx=vy=vz=0}
-  closeModal();
-  $('#L').hidden=true;$('#G').hidden=false;
-  hotbar();
-  last=performance.now();pause(false);lock();
-  if(!running){running=true;requestAnimationFrame(loop)}
-  msg('Masuk ke dunia LAN '+m.hostName+'!');
-}
-
-const _prevHandleLanMsg=handleLanMsg;
-handleLanMsg=async function(raw){
-  let m=typeof raw=='string'?null:raw;
-  if(!m){try{m=JSON.parse(raw)}catch(e){return}}
-  if(!m||!m.t)return;
-
-  if(m.t=='world_meta'){
-    lanWorldChunks[m.id]={meta:m,parts:new Array(m.total),got:0};
-    const jm=$('#lan-join-msg');
-    if(jm)jm.textContent='Mengunduh dunia '+m.hostName+' (0%)...';
-    return;
-  }
-  if(m.t=='world_chunk'){
-    const boxObj=lanWorldChunks[m.id];
-    if(!boxObj)return;
-    if(boxObj.parts[m.idx]===undefined){
-      boxObj.parts[m.idx]=m.c;
-      boxObj.got++;
-    }
-    const pct=Math.min(100,Math.round((boxObj.got/m.total)*100));
-    const jm=$('#lan-join-msg');
-    if(jm)jm.textContent='Mengunduh dunia '+boxObj.meta.hostName+' ('+pct+'%)...';
-    if(boxObj.got>=m.total){
-      const fullD=boxObj.parts.join('');
-      delete lanWorldChunks[m.id];
-      await finishWorldLoad({...boxObj.meta,d:fullD});
-    }
-    return;
-  }
-  if(m.t=='req_init' && lanRole=='host' && wd){
-    sendWorldDataToPeer();
-    return;
-  }
-  return _prevHandleLanMsg(m);
-};
-
-async function waitIceComplete(conn,maxMs=350){
-  if(conn.iceGatheringState=='complete')return;
-  await new Promise(res=>{
-    const check=()=>{
-      if(conn.iceGatheringState=='complete'){
-        conn.removeEventListener('icegatheringstatechange',check);
-        res();
-      }
-    };
-    conn.addEventListener('icegatheringstatechange',check);
-    setTimeout(res,maxMs);
-  });
-}
-
-function lanRtcConfig(){
-  return {
-    iceServers:[
-      {urls:'stun:stun.l.google.com:19302'},
-      {urls:'stun:stun1.l.google.com:19302'},
-      {urls:'stun:stun2.l.google.com:19302'}
-    ]
-  };
-}
-
-async function hostWorldLan(forceNew=false){
-  if(!wd)return;
-  if(forceNew || !lanCode){
-    lanCode=String(Math.floor(100000+Math.random()*900000));
-  }
-  $('#lan-room-code').textContent=lanCode;
-  lanRole='host';
-  lanPeerJoinedOnce=false;
-  initBroadcastLAN(lanCode);
-  if(pc){try{pc.close()}catch(e){}}
-  clearInterval(lanPoll);
-  if(lanMode==='same'){
-    if(!('BroadcastChannel' in window)){setLanStatus('Browser belum mendukung mode tab. Gunakan Perangkat Berbeda.','#e66');return}
-    dc=null;
-    $('#lan-game-st').textContent='Mode satu perangkat aktif. Buka tab kedua pada browser yang sama, pilih mode ini, lalu masukkan kode.';
-    setLanStatus('Menunggu tab kedua…','#ffd84d');
-    return;
-  }
-  broadcastHostRoom();
-
-  const startTs=Date.now();
-  try{
-    pc=new RTCPeerConnection(lanRtcConfig());
-    const ch=pc.createDataChannel('bc_lan',{ordered:true});
-    setupDataChannel(ch);
-    /* Kirim offer lebih cepat: setLocal dulu, publish, lanjut gather ICE */
-    const offer=await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await sigPut(lanCode,'offer',pc.localDescription);
-    setLanStatus('Kode '+lanCode+' aktif! Menunggu teman...','#ffd84d');
-    await waitIceComplete(pc,250);
-    /* Update offer setelah ICE (lebih lengkap) */
-    await sigPut(lanCode,'offer',pc.localDescription);
-  }catch(e){
-    setLanStatus('Room '+lanCode+' siap! Menunggu teman...','#ffd84d');
-  }
-
-  lanPoll=setInterval(async()=>{
-    if(dc && dc.readyState=='open'){
-      clearInterval(lanPoll);
-      return;
-    }
-    if(pc && pc.signalingState=='have-local-offer'){
-      const ans=await sigGet(lanCode,'answer',startTs);
-      if(ans && ans.data && ans.data.type=='answer'){
-        try{
-          await pc.setRemoteDescription(ans.data);
-          setLanStatus('Menyambungkan ke teman...','#52ad36');
-        }catch(e){}
-      }
-    }
-    /* jaga offer tetap segar di relay */
-    if(pc && pc.localDescription && Date.now()-startTs<60000){
-      sigPut(lanCode,'offer',pc.localDescription).catch(()=>{});
-    }
-  },280);
-}
-
-$('#lan-open-world').onclick=()=>{
-  $('#pz').hidden=true;
-  $('#lan-game').hidden=false;
-  hostWorldLan(false);
-};
-$('#lan-room-new').onclick=()=>hostWorldLan(true);
-$('#lan-room-copy').onclick=()=>{
-  if(!lanCode)return;
-  navigator.clipboard&&navigator.clipboard.writeText(lanCode);
-  setLanStatus('Kode '+lanCode+' berhasil disalin!','#52ad36');
-};
-$('#lan-game-close').onclick=()=>{
-  $('#lan-game').hidden=true;
-  pause(false);lock();
-};
-
-const _prevSetupDataChannel=setupDataChannel;
-setupDataChannel=function(channel){
-  _prevSetupDataChannel(channel);
-  const origOpen=channel.onopen;
-  channel.onopen=e=>{
-    if(origOpen)origOpen(e);
-    if(lanRole=='host' && wd && !lanPeerJoinedOnce){
-      lanPeerJoinedOnce=true;
-      setTimeout(()=>sendWorldDataToPeer(channel),50);
-    }
-  };
-};
-
-async function joinLanByCode(codeRaw){
-  const code=(codeRaw||'').replace(/\D/g,'').trim();
-  const jm=$('#lan-join-msg');
-  if(code.length!==6){
-    if(jm)jm.textContent='Masukkan tepat 6 digit angka kode room dari Host.';
-    return;
-  }
-  const inp=$('#lan-join-code');
-  if(inp)inp.value=code;
-  lanCode=code;
-  lanRole='guest';
-  initBroadcastLAN(code);
-  if(lanMode==='same'){
-    if(!('BroadcastChannel' in window)){if(jm)jm.textContent='Browser belum mendukung mode tab. Pilih Perangkat Berbeda.';return}
-    if(pc){try{pc.close()}catch(e){}}
-    pc=null;dc=null;
-    if(jm)jm.textContent='Menghubungkan ke tab Host pada browser yang sama…';
-    setLanStatus('Mencari Host di tab lain…','#ffd84d');
-    sendLan({t:'req_init'});
-    return;
-  }
-  if(jm)jm.textContent='Menghubungkan ke room '+code+'...';
-  setLanStatus('Menghubungkan ke '+code+'...','#ffd84d');
-  sendLan({t:'req_init'});
-
-  try{
-    if(pc){try{pc.close()}catch(e){}}
-    pc=new RTCPeerConnection(lanRtcConfig());
-    pc.ondatachannel=e=>setupDataChannel(e.data);
-
-    /* Poll cepat: localStorage/BC dulu, lalu relay — total ~2s max */
-    let offerObj=null;
-    for(let attempt=0;attempt<14;attempt++){
-      const res=await sigGet(code,'offer',0);
-      if(res && res.data && res.data.type==='offer'){offerObj=res.data;break}
-      if(jm)jm.textContent='Mencari room '+code+'... ('+(attempt+1)+')';
-      await new Promise(r=>setTimeout(r,120));
-    }
-
-    if(!offerObj){
-      if(jm)jm.textContent='Room '+code+' belum ditemukan. Pastikan Host sudah membuka Mabar LAN di dalam world.';
-      setLanStatus('Room tidak ditemukan','#e66');
-      return;
-    }
-
-    if(jm)jm.textContent='Room ditemukan! Menyiapkan koneksi...';
-    await pc.setRemoteDescription(offerObj);
-    const ans=await pc.createAnswer();
-    await pc.setLocalDescription(ans);
-    /* Publish answer segera, update lagi setelah ICE singkat */
-    await sigPut(code,'answer',pc.localDescription);
-    await waitIceComplete(pc,250);
-    await sigPut(code,'answer',pc.localDescription);
-    if(jm)jm.textContent='Menyambungkan & mengunduh dunia...';
-    /* Retry answer jika host belum sempat baca */
-    let n=0;
-    const ansBoost=setInterval(()=>{
-      if((dc&&dc.readyState==='open')||++n>8){clearInterval(ansBoost);return}
-      if(pc&&pc.localDescription)sigPut(code,'answer',pc.localDescription).catch(()=>{});
-    },300);
-  }catch(err){
-    if(jm)jm.textContent='Gagal terhubung ke room '+code+'. Coba tekan Gabung lagi.';
-    setLanStatus('Gagal terhubung','#e66');
-  }
-}
-
-function setLanMode(mode){
-  lanMode=mode==='same'?'same':'devices';
-  const same=$('#lan-mode-same'),devices=$('#lan-mode-devices'),help=$('#lan-mode-help');
-  if(same){same.setAttribute('aria-pressed',String(lanMode==='same'));same.classList.toggle('on',lanMode==='same')}
-  if(devices){devices.setAttribute('aria-pressed',String(lanMode==='devices'));devices.classList.toggle('on',lanMode==='devices')}
-  if(help)help.textContent=lanMode==='same'
-    ?'Gunakan dua tab pada browser dan perangkat yang sama. Host buka dunia di tab pertama; tab kedua masukkan kode Host. Tidak memakai internet atau server relay.'
-    :'Gunakan dua perangkat berbeda. Host membuka dunia, lalu teman bergabung memakai kode 6 digit. Kedua perangkat perlu koneksi internet untuk signaling.';
-  const discoverCard=$('#lan-auto-list')?.closest('.card');
-  if(discoverCard)discoverCard.hidden=lanMode==='same';
-  const manualCard=$('#lan-join-code')?.closest('.card');
-  if(manualCard){const p=manualCard.querySelector('p');if(p)p.textContent=lanMode==='same'?'Masukkan kode 6 digit dari tab Host yang terbuka pada browser yang sama:':'Atau masukkan 6 digit kode room secara manual jika room belum muncul di daftar:';}
-}
-$('#lan-mode-same')?.addEventListener('click',()=>setLanMode('same'));
-$('#lan-mode-devices')?.addEventListener('click',()=>setLanMode('devices'));
-setLanMode('devices');
-
-$('#lan-join-btn').onclick=async()=>{
-  const btn=$('#lan-join-btn');
-  if(btn.dataset.busy==='1')return;
-  btn.dataset.busy='1';btn.disabled=true;btn.textContent='Menghubungkan...';
-  try{await joinLanByCode($('#lan-join-code').value)}finally{
-    btn.dataset.busy='0';btn.disabled=false;btn.textContent='Gabung Dunia';
-  }
-};
-$('#lan-scan-btn').onclick=async()=>{
-  const btn=$('#lan-scan-btn');if(btn.dataset.busy==='1')return;
-  btn.dataset.busy='1';btn.disabled=true;btn.textContent='Mencari...';
-  try{await scanLanRooms()}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='Cari Ulang'}
-};
-const _prevOpenTab=openTab;
-openTab=function(t){
-  _prevOpenTab(t);
-  if(t=='lan')scanLanRooms();
-};
 
 /* ===== Resource Pack Java (.zip) + Bedrock (.mcpack + subpack) ===== */
 if(!Array.isArray(D.packs))D.packs=[];
@@ -4090,7 +3387,7 @@ cam=new THREE.PerspectiveCamera(75,1,.05,100);cam.rotation.order='YXZ';
 const t=atex=new THREE.CanvasTexture(A);t.magFilter=t.minFilter=THREE.NearestFilter;wm=new THREE.MeshLambertMaterial({map:t,vertexColors:true,alphaTest:.5});
 hl=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004)),new THREE.LineBasicMaterial({color:0}));scene.add(hl);
 pm=new THREE.Group();scene.add(pm);
-createPeerAvatar();
+
 amb=new THREE.AmbientLight(0xffffff,.55);sunL=new THREE.DirectionalLight(0xffffff,.55);sunL.castShadow=SHON;sunL.target.position.set(W/2,H*.4,Dp/2);const sc=sunL.shadow.camera;const shR=Math.max(W,Dp)*.55;sc.left=sc.bottom=-shR;sc.right=sc.top=shR;sc.near=1;sc.far=220;sc.layers.enable(1);sunL.shadow.mapSize.set(SODIUM?(touch?512:1024):(touch?1024:2048),SODIUM?(touch?512:1024):(touch?1024:2048));sunL.shadow.bias=-.0004;sunL.shadow.normalBias=.04;scene.add(amb,sunL,sunL.target);
 const gc=document.createElement('canvas');gc.width=gc.height=64;const gx2=gc.getContext('2d'),gg=gx2.createRadialGradient(32,32,2,32,32,32);gg.addColorStop(0,'rgba(0,0,0,.65)');gg.addColorStop(1,'rgba(0,0,0,0)');gx2.fillStyle=gg;gx2.fillRect(0,0,64,64);
 psh=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));scene.add(psh);
@@ -4189,7 +3486,7 @@ function act(btn){
     const broken=gt(...tg.b);
     if(broken){
       st(...tg.b,0);
-      sendLan({t:'blk',x:tg.b[0],y:tg.b[1],z:tg.b[2],v:0});
+
       build();
       if(isSv)addItem(broken,1);
     }
@@ -4239,7 +3536,7 @@ function act(btn){
     if(hit(px,py,pz)){
       st(i,j,k,0);
     }else{
-      sendLan({t:'blk',x:i,y:j,z:k,v:held});
+
       build();
       if(isSv)consumeItem(sel,1);
     }
@@ -4268,7 +3565,7 @@ onmousemove=e=>{
 };
 onwheel=e=>{if(paused)return;sel=(sel+(e.deltaY>0?1:8))%9;hbu()};
 onkeydown=e=>{if($('#G').hidden)return;const k=e.key.toLowerCase();if(k==' ')e.preventDefault();
-if(k=='escape'){if(!$('#lan-game').hidden){$('#lan-game').hidden=true;pause(false);lock();return}if(!$('#fur').hidden){closeFurnace();return}if(!$('#inv').hidden){inv(false);return}if(!paused)pause(true);return}
+ if(k=='escape'){if(!$('#fur').hidden){closeFurnace();return}if(!$('#inv').hidden){inv(false);return}if(!paused)pause(true);return}
 if(k=='e'){if(!$('#fur').hidden){closeFurnace();return}if(!$('#inv').hidden)inv(false);else if(!paused)inv(true);return}
 if(paused)return;keys[k]=true;
 if(k>='1'&&k<='9'){sel=+k-1;hbu()}if(k=='f'&&!isSv)fly=!fly;if(k=='l'&&!keys['l']){flYaw=0;flPitch=0}};
@@ -4543,20 +3840,6 @@ const hs=Math.hypot(vx,vz);
   }
   const sw=atkArm||arm;
   window._animFM={leg,arm,atkArm,bodyLean,armZ,walkC,am,fm,bob:fm?Math.abs(walkC)*0.04*am:0};
-
-  /* Sinkronisasi posisi & mob ke peer Mabar LAN */
-  lanSyncT+=dt;
-  if(lanSyncT>=0.08){
-    lanSyncT=0;
-    sendLan({t:'pos',x:px,y:py,z:pz,yaw:yaw+Math.PI,pitch:pitch,sw:sw});
-  }
-  if(lanRole=='host' && isSv){
-    mobSyncT+=dt;
-    if(mobSyncT>=0.35){
-      mobSyncT=0;
-      sendLan({t:'mob_sync',tm:tm,mobs:exportMobsSnapshot()});
-    }
-  }
 
   tp=0;
   const ey=py+1.62;
