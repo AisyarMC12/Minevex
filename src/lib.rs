@@ -2,6 +2,7 @@ mod resource_pack;
 
 use bevy::{
     asset::RenderAssetUsages,
+    diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin},
     prelude::*,
     render::mesh::PrimitiveTopology,
 };
@@ -10,6 +11,7 @@ const CHUNK_SIZE: i32 = 128;
 const MOVE_SPEED: f32 = 4.0;
 const CAMERA_SENSITIVITY: f32 = 0.008;
 const CAMERA_DISTANCE: f32 = 9.5;
+const JOYSTICK_RADIUS: f32 = 68.0;
 
 #[derive(Resource)]
 struct CameraLookState {
@@ -17,6 +19,21 @@ struct CameraLookState {
     yaw: f32,
     pitch: f32,
 }
+
+#[derive(Resource, Default)]
+struct MovementStick(Vec2);
+
+#[derive(Resource, Default)]
+struct CameraMode(bool);
+
+#[derive(Component)]
+struct FpsText;
+
+#[derive(Component)]
+struct CameraModeButton;
+
+#[derive(Component)]
+struct GameCamera;
 
 impl Default for CameraLookState {
     fn default() -> Self {
@@ -67,8 +84,11 @@ fn main() {
         .add_plugins(DefaultPlugins)
         .init_resource::<CameraLookState>()
         .init_resource::<GameStarted>()
+        .init_resource::<MovementStick>()
+        .init_resource::<CameraMode>()
+        .add_plugins(FrameTimeDiagnosticsPlugin::default())
         .add_systems(Startup, (setup_menu, report_resource_pack_support))
-        .add_systems(Update, (start_game, toggle_resource_packs, move_player, camera_look, follow_player))
+        .add_systems(Update, (start_game, toggle_resource_packs, read_touch_input, move_player, camera_look, follow_player, toggle_camera_mode, update_fps))
         .run();
 }
 
@@ -79,6 +99,7 @@ fn spawn_game_world(
 ) {
     commands.spawn((
         Camera3d::default(),
+        GameCamera,
         Transform::from_xyz(68.0, 74.0, 83.0).looking_at(Vec3::new(63.5, 0.0, 63.5), Vec3::Y),
     ));
     commands.spawn((
@@ -228,12 +249,26 @@ fn start_game(
 }
 
 fn setup_touch_controls(commands: &mut Commands) {
-    // Translucent, rounded touch controls: directional pad at left, jump at right.
-    spawn_control(commands, "▲", TouchControl::Forward, 82.0, 150.0, 58.0);
-    spawn_control(commands, "▼", TouchControl::Back, 82.0, 20.0, 58.0);
-    spawn_control(commands, "◀", TouchControl::Left, 20.0, 85.0, 58.0);
-    spawn_control(commands, "▶", TouchControl::Right, 144.0, 85.0, 58.0);
+    commands.spawn((
+        Node { position_type: PositionType::Absolute, left: Val::Px(42.0), bottom: Val::Px(34.0), width: Val::Px(136.0), height: Val::Px(136.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, ..default() },
+        BackgroundColor(Color::srgba(0.65, 0.82, 0.95, 0.16)),
+        BorderRadius::MAX,
+        BorderColor(Color::srgba(0.85, 0.95, 1.0, 0.3)),
+    )).with_children(|base| {
+        base.spawn((Node { width: Val::Px(54.0), height: Val::Px(54.0), ..default() }, BackgroundColor(Color::srgba(0.82, 0.93, 1.0, 0.42)), BorderRadius::MAX));
+    });
     spawn_control(commands, "JUMP", TouchControl::Jump, 0.0, 0.0, 82.0);
+    commands.spawn((
+        Node { position_type: PositionType::Absolute, top: Val::Px(18.0), left: Val::Px(18.0), padding: UiRect::axes(Val::Px(12.0), Val::Px(7.0)), ..default() },
+        BackgroundColor(Color::srgba(0.02, 0.05, 0.09, 0.42)),
+        BorderRadius::all(Val::Px(12.0)),
+    )).with_children(|p| { p.spawn((Text::new("FPS --"), FpsText, TextFont { font_size: 16.0, ..default() }, TextColor(Color::WHITE))); });
+    commands.spawn((
+        Button, CameraModeButton,
+        Node { position_type: PositionType::Absolute, top: Val::Px(18.0), right: Val::Px(22.0), width: Val::Px(116.0), height: Val::Px(48.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, ..default() },
+        BackgroundColor(Color::srgba(0.65, 0.82, 0.95, 0.28)),
+        BorderRadius::all(Val::Px(14.0)),
+    )).with_children(|p| { p.spawn((Text::new("CAMERA"), TextFont { font_size: 15.0, ..default() }, TextColor(Color::WHITE))); });
 }
 
 fn spawn_control(
@@ -284,6 +319,8 @@ fn spawn_control(
 fn move_player(
     started: Res<GameStarted>,
     time: Res<Time>,
+    stick: Res<MovementStick>,
+    state: Res<CameraLookState>,
     controls: Query<(&Interaction, &TouchControl), With<Button>>,
     mut player: Query<&mut Transform, With<Player>>,
 ) {
@@ -292,23 +329,17 @@ fn move_player(
         return;
     };
 
-    let mut direction = Vec3::ZERO;
     let mut jump = false;
     for (interaction, control) in &controls {
-        if *interaction != Interaction::Pressed {
-            continue;
-        }
-        match control {
-            TouchControl::Forward => direction.z -= 1.0,
-            TouchControl::Back => direction.z += 1.0,
-            TouchControl::Left => direction.x -= 1.0,
-            TouchControl::Right => direction.x += 1.0,
-            TouchControl::Jump => jump = true,
-        }
+        if *interaction == Interaction::Pressed && matches!(control, TouchControl::Jump) { jump = true; }
     }
-
-    if direction.length_squared() > 0.0 {
-        transform.translation += direction.normalize() * MOVE_SPEED * time.delta_secs();
+    let input = stick.0.clamp_length_max(1.0);
+    let forward = Vec3::new(-state.yaw.sin(), 0.0, -state.yaw.cos());
+    let right = Vec3::new(state.yaw.cos(), 0.0, -state.yaw.sin());
+    let direction = (forward * input.y + right * input.x).clamp_length_max(1.0);
+    if direction.length_squared() > 0.0001 {
+        transform.translation += direction * MOVE_SPEED * time.delta_secs();
+        transform.rotation = Quat::from_rotation_y(direction.x.atan2(-direction.z));
     }
     if jump && transform.translation.y <= 0.91 {
         transform.translation.y = 2.4;
@@ -318,6 +349,43 @@ fn move_player(
 
     transform.translation.x = transform.translation.x.clamp(0.5, CHUNK_SIZE as f32 - 0.5);
     transform.translation.z = transform.translation.z.clamp(0.5, CHUNK_SIZE as f32 - 0.5);
+}
+
+fn read_touch_input(
+    started: Res<GameStarted>,
+    touches: Res<Touches>,
+    windows: Query<&Window>,
+    mut stick: ResMut<MovementStick>,
+) {
+    if !started.0 { stick.0 = Vec2::ZERO; return; }
+    let Ok(window) = windows.get_single() else { return; };
+    let center = Vec2::new(110.0, window.height() - 102.0);
+    let mut value = Vec2::ZERO;
+    for touch in touches.iter() {
+        let p = touch.position();
+        if p.x < window.width() * 0.43 && p.y > window.height() * 0.48 {
+            value = (p - center) / JOYSTICK_RADIUS;
+            break;
+        }
+    }
+    stick.0 = value.clamp_length_max(1.0);
+}
+
+fn toggle_camera_mode(
+    buttons: Query<&Interaction, (Changed<Interaction>, With<CameraModeButton>)>,
+    mut mode: ResMut<CameraMode>,
+) {
+    if buttons.iter().any(|i| *i == Interaction::Pressed) { mode.0 = !mode.0; }
+}
+
+fn update_fps(
+    diagnostics: Res<DiagnosticsStore>,
+    mut labels: Query<&mut Text, With<FpsText>>,
+) {
+    let Ok(mut text) = labels.get_single_mut() else { return; };
+    if let Some(fps) = diagnostics.get(&FrameTimeDiagnosticsPlugin::FPS).and_then(|d| d.smoothed()) {
+        **text = format!("FPS {:.0}", fps);
+    }
 }
 
 fn camera_look(
@@ -330,14 +398,14 @@ fn camera_look(
     let Ok(window) = windows.get_single() else { return; };
     // Reserve the left side for movement; drag on the right to orbit.
     let active_touch = touches.iter()
-        .find(|touch| touch.position().x > window.width() * 0.42);
+        .find(|touch| touch.position().x > window.width() * 0.43);
     if let Some(touch) = active_touch {
         let position = touch.position();
         if let Some(previous) = state.last_position {
             let delta = position - previous;
             state.yaw -= delta.x * CAMERA_SENSITIVITY;
             state.pitch = (state.pitch + delta.y * CAMERA_SENSITIVITY)
-                .clamp(-0.15, 1.35);
+                .clamp(-0.35, 1.15);
         }
         state.last_position = Some(position);
     } else {
@@ -348,17 +416,19 @@ fn camera_look(
 fn follow_player(
     started: Res<GameStarted>,
     player: Query<&Transform, With<Player>>,
-    mut camera: Query<&mut Transform, (With<Camera3d>, Without<Player>)>,
+    mut camera: Query<&mut Transform, (With<GameCamera>, Without<Player>)>,
     state: Res<CameraLookState>,
+    mode: Res<CameraMode>,
 ) {
     if !started.0 { return; }
     let Ok(player) = player.get_single() else { return; };
     let Ok(mut camera) = camera.get_single_mut() else { return; };
     let target = player.translation + Vec3::Y * 0.65;
-    let horizontal = CAMERA_DISTANCE * state.pitch.cos();
+    let distance = if mode.0 { 0.15 } else { CAMERA_DISTANCE };
+    let horizontal = distance * state.pitch.cos();
     let offset = Vec3::new(
         state.yaw.sin() * horizontal,
-        CAMERA_DISTANCE * state.pitch.sin() + 1.5,
+        distance * state.pitch.sin() + if mode.0 { 1.55 } else { 1.5 },
         state.yaw.cos() * horizontal,
     );
     camera.translation = target + offset;
