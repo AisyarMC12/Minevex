@@ -164,3 +164,6 @@ footer{border-color:rgba(230,255,225,.14);color:#9eae9b}
 }
 .notice-pulse{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--green);box-shadow:0 0 13px var(--green)}
 @media(max-width:560px){.starling-notice{font-size:11px;line-height:1.45;justify-content:flex-start;padding:10px 48px 10px 16px}.starling-notice strong{display:block;margin:0 0 2px}}
+
+.mobile-dock .github-mark{display:grid;place-items:center;width:20px;height:20px}
+.mobile-dock .github-mark svg{display:block;width:20px;height:20px}
