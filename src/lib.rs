@@ -420,13 +420,13 @@ fn read_touch_input(
     if !started.0 { return; }
     let Ok(window) = windows.get_single() else { return; };
     let h = window.height();
-    let center = Vec2::new(111.0, h - 100.0);
+    let center = Vec2::new(111.0, h - 87.0);
     for touch in touches.iter() {
         let p = touch.position();
         let local = p - center;
         if p.x < window.width() * 0.43 && p.y > h - 210.0 {
-            if local.y > 18.0 && local.y < 90.0 && local.x.abs() < 43.0 { input.movement.y += 1.0; }
-            if local.y < -18.0 && local.y > -90.0 && local.x.abs() < 43.0 { input.movement.y -= 1.0; }
+            if local.y < -18.0 && local.y > -90.0 && local.x.abs() < 43.0 { input.movement.y += 1.0; }
+            if local.y > 18.0 && local.y < 90.0 && local.x.abs() < 43.0 { input.movement.y -= 1.0; }
             if local.x < -18.0 && local.x > -90.0 && local.y.abs() < 43.0 { input.movement.x -= 1.0; }
             if local.x > 18.0 && local.x < 90.0 && local.y.abs() < 43.0 { input.movement.x += 1.0; }
         } else if p.x > window.width() * 0.72 && p.y > h - 150.0 {
