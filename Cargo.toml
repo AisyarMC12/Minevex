@@ -15,6 +15,7 @@ build_targets = ["aarch64-linux-android"]
 
 [package.metadata.android.sdk]
 min_sdk_version = 26
+target_sdk_version = 35
 
 [dependencies]
 bevy = { version = "0.15.3", default-features = false, features = ["android-game-activity", "bevy_asset", "bevy_core_pipeline", "bevy_pbr", "bevy_render", "bevy_winit", "multi_threaded", "png", "tonemapping_luts", "x11"] }
