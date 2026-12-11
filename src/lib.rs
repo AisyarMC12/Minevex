@@ -6,7 +6,7 @@ use bevy::{
     render::mesh::PrimitiveTopology,
 };
 
-const CHUNK_SIZE: i32 = 16;
+const CHUNK_SIZE: i32 = 128;
 const MOVE_SPEED: f32 = 4.0;
 const CAMERA_SENSITIVITY: f32 = 0.008;
 const CAMERA_DISTANCE: f32 = 9.5;
@@ -45,6 +45,13 @@ struct MenuCamera;
 #[derive(Component)]
 struct StartGameButton;
 
+#[derive(Component)]
+struct OpenResourcePacksButton;
+#[derive(Component)]
+struct CloseResourcePacksButton;
+#[derive(Component)]
+struct ResourcePacksPanel;
+
 #[derive(Component, Clone, Copy)]
 enum TouchControl {
     Forward,
@@ -61,7 +68,7 @@ fn main() {
         .init_resource::<CameraLookState>()
         .init_resource::<GameStarted>()
         .add_systems(Startup, (setup_menu, report_resource_pack_support))
-        .add_systems(Update, (start_game, move_player, camera_look, follow_player))
+        .add_systems(Update, (start_game, toggle_resource_packs, move_player, camera_look, follow_player))
         .run();
 }
 
@@ -72,7 +79,7 @@ fn spawn_game_world(
 ) {
     commands.spawn((
         Camera3d::default(),
-        Transform::from_xyz(12.0, 14.0, 19.0).looking_at(Vec3::new(7.5, 0.0, 7.5), Vec3::Y),
+        Transform::from_xyz(68.0, 74.0, 83.0).looking_at(Vec3::new(63.5, 0.0, 63.5), Vec3::Y),
     ));
     commands.spawn((
         DirectionalLight {
@@ -107,7 +114,7 @@ fn spawn_game_world(
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(0.7, 1.8, 0.7))),
         MeshMaterial3d(player_material),
-        Transform::from_xyz(7.5, 0.9, 7.5),
+        Transform::from_xyz(63.5, 0.9, 63.5),
         Player,
     ));
 }
@@ -157,9 +164,50 @@ fn setup_menu(mut commands: Commands) {
             )).with_children(|button| {
                 button.spawn((Text::new("PLAY  →"), TextFont { font_size: 21.0, ..default() }, TextColor(Color::WHITE)));
             });
+            panel.spawn((
+                Button,
+                OpenResourcePacksButton,
+                Node { width: Val::Percent(100.0), height: Val::Px(52.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, ..default() },
+                BackgroundColor(Color::srgba(0.72, 0.86, 1.0, 0.16)),
+                BorderRadius::all(Val::Px(16.0)),
+            )).with_children(|button| {
+                button.spawn((Text::new("RESOURCE PACKS"), TextFont { font_size: 17.0, ..default() }, TextColor(Color::srgb(0.86, 0.94, 1.0))));
+            });
             panel.spawn((Text::new("Touch controls  •  Landscape mode"), TextFont { font_size: 12.0, ..default() }, TextColor(Color::srgba(0.82, 0.9, 1.0, 0.65))));
         });
     });
+
+    commands.spawn((
+        ResourcePacksPanel,
+        Visibility::Hidden,
+        Node { position_type: PositionType::Absolute, width: Val::Percent(100.0), height: Val::Percent(100.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, ..default() },
+        BackgroundColor(Color::srgba(0.01, 0.025, 0.05, 0.94)),
+    )).with_children(|root| {
+        root.spawn((
+            Node { width: Val::Px(540.0), max_width: Val::Percent(88.0), padding: UiRect::all(Val::Px(28.0)), flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: Val::Px(16.0), ..default() },
+            BackgroundColor(Color::srgba(0.55, 0.75, 0.95, 0.14)),
+            BorderRadius::all(Val::Px(24.0)),
+        )).with_children(|panel| {
+            panel.spawn((Text::new("RESOURCE PACKS"), TextFont { font_size: 30.0, ..default() }, TextColor(Color::WHITE)));
+            panel.spawn((Text::new("Pack manager belum tersedia. Import .mcpack/.zip dan pemasangan tekstur belum didukung build ini."), TextFont { font_size: 15.0, ..default() }, TextColor(Color::srgb(0.82, 0.9, 1.0))));
+            panel.spawn((Button, CloseResourcePacksButton, Node { width: Val::Percent(100.0), height: Val::Px(50.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, ..default() }, BackgroundColor(Color::srgba(0.35, 0.72, 0.96, 0.72)), BorderRadius::all(Val::Px(16.0))))
+                .with_children(|button| { button.spawn((Text::new("BACK"), TextFont { font_size: 18.0, ..default() }, TextColor(Color::WHITE))); });
+        });
+    });
+}
+
+fn toggle_resource_packs(
+    open_buttons: Query<&Interaction, (Changed<Interaction>, With<OpenResourcePacksButton>)>,
+    close_buttons: Query<&Interaction, (Changed<Interaction>, With<CloseResourcePacksButton>)>,
+    mut panels: Query<&mut Visibility, With<ResourcePacksPanel>>,
+) {
+    let open = open_buttons.iter().any(|i| *i == Interaction::Pressed);
+    let close = close_buttons.iter().any(|i| *i == Interaction::Pressed);
+    if open || close {
+        if let Ok(mut visibility) = panels.get_single_mut() {
+            *visibility = if open { Visibility::Visible } else { Visibility::Hidden };
+        }
+    }
 }
 
 fn start_game(
