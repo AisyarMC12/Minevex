@@ -11,17 +11,15 @@ const CHUNK_SIZE: i32 = 128;
 const MOVE_SPEED: f32 = 4.0;
 const CAMERA_SENSITIVITY: f32 = 0.008;
 const CAMERA_DISTANCE: f32 = 9.5;
-const JOYSTICK_RADIUS: f32 = 68.0;
 
 #[derive(Resource)]
 struct CameraLookState {
-    last_position: Option<Vec2>,
     yaw: f32,
     pitch: f32,
 }
 
 #[derive(Resource, Default)]
-struct MovementStick(Vec2);
+struct TouchInputState { movement: Vec2, camera_delta: Vec2, jump: bool }
 
 #[derive(Resource, Default)]
 struct CameraMode(bool);
@@ -37,7 +35,7 @@ struct GameCamera;
 
 impl Default for CameraLookState {
     fn default() -> Self {
-        Self { last_position: None, yaw: 0.56, pitch: 0.62 }
+        Self { yaw: 0.56, pitch: 0.62 }
     }
 }
 
@@ -84,7 +82,7 @@ fn main() {
         .add_plugins(DefaultPlugins)
         .init_resource::<CameraLookState>()
         .init_resource::<GameStarted>()
-        .init_resource::<MovementStick>()
+        .init_resource::<TouchInputState>()
         .init_resource::<CameraMode>()
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
         .add_systems(Startup, (setup_menu, report_resource_pack_support))
@@ -249,14 +247,10 @@ fn start_game(
 }
 
 fn setup_touch_controls(commands: &mut Commands) {
-    commands.spawn((
-        Node { position_type: PositionType::Absolute, left: Val::Px(42.0), bottom: Val::Px(34.0), width: Val::Px(136.0), height: Val::Px(136.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, ..default() },
-        BackgroundColor(Color::srgba(0.65, 0.82, 0.95, 0.16)),
-        BorderRadius::MAX,
-        BorderColor(Color::srgba(0.85, 0.95, 1.0, 0.3)),
-    )).with_children(|base| {
-        base.spawn((Node { width: Val::Px(54.0), height: Val::Px(54.0), ..default() }, BackgroundColor(Color::srgba(0.82, 0.93, 1.0, 0.42)), BorderRadius::MAX));
-    });
+    spawn_control(commands, "▲", TouchControl::Forward, 82.0, 116.0, 58.0);
+    spawn_control(commands, "▼", TouchControl::Back, 82.0, 0.0, 58.0);
+    spawn_control(commands, "◀", TouchControl::Left, 20.0, 58.0, 58.0);
+    spawn_control(commands, "▶", TouchControl::Right, 144.0, 58.0, 58.0);
     spawn_control(commands, "JUMP", TouchControl::Jump, 0.0, 0.0, 82.0);
     commands.spawn((
         Node { position_type: PositionType::Absolute, top: Val::Px(18.0), left: Val::Px(18.0), padding: UiRect::axes(Val::Px(12.0), Val::Px(7.0)), ..default() },
@@ -319,7 +313,7 @@ fn spawn_control(
 fn move_player(
     started: Res<GameStarted>,
     time: Res<Time>,
-    stick: Res<MovementStick>,
+    touch_input: Res<TouchInputState>,
     state: Res<CameraLookState>,
     controls: Query<(&Interaction, &TouchControl), With<Button>>,
     mut player: Query<&mut Transform, With<Player>>,
@@ -329,11 +323,8 @@ fn move_player(
         return;
     };
 
-    let mut jump = false;
-    for (interaction, control) in &controls {
-        if *interaction == Interaction::Pressed && matches!(control, TouchControl::Jump) { jump = true; }
-    }
-    let input = stick.0.clamp_length_max(1.0);
+    let jump = touch_input.jump || controls.iter().any(|(i, c)| *i == Interaction::Pressed && matches!(c, TouchControl::Jump));
+    let input = touch_input.movement.clamp_length_max(1.0);
     let forward = Vec3::new(-state.yaw.sin(), 0.0, -state.yaw.cos());
     let right = Vec3::new(state.yaw.cos(), 0.0, -state.yaw.sin());
     let direction = (forward * input.y + right * input.x).clamp_length_max(1.0);
@@ -355,20 +346,30 @@ fn read_touch_input(
     started: Res<GameStarted>,
     touches: Res<Touches>,
     windows: Query<&Window>,
-    mut stick: ResMut<MovementStick>,
+    mut input: ResMut<TouchInputState>,
 ) {
-    if !started.0 { stick.0 = Vec2::ZERO; return; }
+    input.movement = Vec2::ZERO;
+    input.camera_delta = Vec2::ZERO;
+    input.jump = false;
+    if !started.0 { return; }
     let Ok(window) = windows.get_single() else { return; };
-    let center = Vec2::new(110.0, window.height() - 102.0);
-    let mut value = Vec2::ZERO;
+    let h = window.height();
+    let center = Vec2::new(111.0, h - 100.0);
     for touch in touches.iter() {
         let p = touch.position();
-        if p.x < window.width() * 0.43 && p.y > window.height() * 0.48 {
-            value = (p - center) / JOYSTICK_RADIUS;
-            break;
+        let local = p - center;
+        if p.x < window.width() * 0.43 && p.y > h - 210.0 {
+            if local.y > 18.0 && local.y < 90.0 && local.x.abs() < 43.0 { input.movement.y += 1.0; }
+            if local.y < -18.0 && local.y > -90.0 && local.x.abs() < 43.0 { input.movement.y -= 1.0; }
+            if local.x < -18.0 && local.x > -90.0 && local.y.abs() < 43.0 { input.movement.x -= 1.0; }
+            if local.x > 18.0 && local.x < 90.0 && local.y.abs() < 43.0 { input.movement.x += 1.0; }
+        } else if p.x > window.width() * 0.72 && p.y > h - 150.0 {
+            input.jump = true;
+        } else if p.x > window.width() * 0.43 {
+            input.camera_delta += touch.delta();
         }
     }
-    stick.0 = value.clamp_length_max(1.0);
+    input.movement = input.movement.clamp_length_max(1.0);
 }
 
 fn toggle_camera_mode(
@@ -390,27 +391,12 @@ fn update_fps(
 
 fn camera_look(
     started: Res<GameStarted>,
-    touches: Res<Touches>,
-    windows: Query<&Window>,
+    touch_input: Res<TouchInputState>,
     mut state: ResMut<CameraLookState>,
 ) {
-    if !started.0 { state.last_position = None; return; }
-    let Ok(window) = windows.get_single() else { return; };
-    // Reserve the left side for movement; drag on the right to orbit.
-    let active_touch = touches.iter()
-        .find(|touch| touch.position().x > window.width() * 0.43);
-    if let Some(touch) = active_touch {
-        let position = touch.position();
-        if let Some(previous) = state.last_position {
-            let delta = position - previous;
-            state.yaw -= delta.x * CAMERA_SENSITIVITY;
-            state.pitch = (state.pitch + delta.y * CAMERA_SENSITIVITY)
-                .clamp(-0.35, 1.15);
-        }
-        state.last_position = Some(position);
-    } else {
-        state.last_position = None;
-    }
+    if !started.0 { return; }
+    state.yaw -= touch_input.camera_delta.x * CAMERA_SENSITIVITY;
+    state.pitch = (state.pitch + touch_input.camera_delta.y * CAMERA_SENSITIVITY).clamp(-0.35, 1.15);
 }
 
 fn follow_player(
