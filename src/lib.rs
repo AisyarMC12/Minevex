@@ -33,6 +33,15 @@ struct VoxelChunk {
 #[derive(Component)]
 struct Player;
 
+#[derive(Resource, Default)]
+struct GameStarted(bool);
+
+#[derive(Component)]
+struct MainMenuRoot;
+
+#[derive(Component)]
+struct StartGameButton;
+
 #[derive(Component, Clone, Copy)]
 enum TouchControl {
     Forward,
@@ -47,15 +56,16 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
         .init_resource::<CameraLookState>()
-        .add_systems(Startup, (setup_scene, setup_touch_controls, report_resource_pack_support))
-        .add_systems(Update, (move_player, camera_look, follow_player))
+        .init_resource::<GameStarted>()
+        .add_systems(Startup, (setup_menu, report_resource_pack_support))
+        .add_systems(Update, (start_game, move_player, camera_look, follow_player))
         .run();
 }
 
-fn setup_scene(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+fn spawn_game_world(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
 ) {
     commands.spawn((
         Camera3d::default(),
@@ -99,9 +109,70 @@ fn setup_scene(
     ));
 }
 
-fn setup_touch_controls(mut commands: Commands) {
+
+fn setup_menu(mut commands: Commands) {
+    commands.spawn(Camera2d);
+    commands.spawn((
+        MainMenuRoot,
+        Node {
+            width: Val::Percent(100.0),
+            height: Val::Percent(100.0),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.025, 0.055, 0.09, 0.94)),
+    )).with_children(|root| {
+        root.spawn((
+            Node {
+                width: Val::Px(540.0),
+                max_width: Val::Percent(88.0),
+                padding: UiRect::axes(Val::Px(34.0), Val::Px(28.0)),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                row_gap: Val::Px(16.0),
+                border: UiRect::all(Val::Px(1.5)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.72, 0.88, 1.0, 0.12)),
+            BorderColor::all(Color::srgba(0.85, 0.95, 1.0, 0.34)),
+            BorderRadius::all(Val::Px(28.0)),
+        )).with_children(|panel| {
+            panel.spawn((Text::new("MINEVEX"), TextFont { font_size: 48.0, ..default() }, TextColor(Color::srgb(0.88, 0.96, 1.0))));
+            panel.spawn((Text::new("BUILD • EXPLORE • SURVIVE"), TextFont { font_size: 13.0, ..default() }, TextColor(Color::srgba(0.78, 0.9, 1.0, 0.82))));
+            panel.spawn((Text::new("OFFLINE VOXEL SANDBOX"), TextFont { font_size: 16.0, ..default() }, TextColor(Color::srgb(0.65, 0.86, 0.98))));
+            panel.spawn((
+                Button,
+                StartGameButton,
+                Node { width: Val::Percent(100.0), height: Val::Px(58.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, margin: UiRect::top(Val::Px(12.0)), ..default() },
+                BackgroundColor(Color::srgba(0.35, 0.72, 0.96, 0.72)),
+                BorderRadius::all(Val::Px(18.0)),
+            )).with_children(|button| {
+                button.spawn((Text::new("PLAY  →"), TextFont { font_size: 21.0, ..default() }, TextColor(Color::WHITE)));
+            });
+            panel.spawn((Text::new("Touch controls  •  Landscape mode"), TextFont { font_size: 12.0, ..default() }, TextColor(Color::srgba(0.82, 0.9, 1.0, 0.65))));
+        });
+    });
+}
+
+fn start_game(
+    mut commands: Commands,
+    buttons: Query<&Interaction, (Changed<Interaction>, With<StartGameButton>)>,
+    menu: Query<Entity, With<MainMenuRoot>>,
+    mut started: ResMut<GameStarted>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    if started.0 || !buttons.iter().any(|interaction| *interaction == Interaction::Pressed) { return; }
+    started.0 = true;
+    spawn_game_world(&mut commands, &mut meshes, &mut materials);
+    setup_touch_controls(&mut commands);
+    for entity in &menu { commands.entity(entity).despawn_recursive(); }
+}
+
+fn setup_touch_controls(commands: &mut Commands) {
     // Translucent, rounded touch controls: directional pad at left, jump at right.
-    spawn_control(&mut commands, "▲", TouchControl::Forward, 82.0, 150.0, 58.0);
+    spawn_control(commands, "▲", TouchControl::Forward, 82.0, 150.0, 58.0);
     spawn_control(&mut commands, "▼", TouchControl::Back, 82.0, 20.0, 58.0);
     spawn_control(&mut commands, "◀", TouchControl::Left, 20.0, 85.0, 58.0);
     spawn_control(&mut commands, "▶", TouchControl::Right, 144.0, 85.0, 58.0);
@@ -154,10 +225,12 @@ fn spawn_control(
 }
 
 fn move_player(
+    started: Res<GameStarted>,
     time: Res<Time>,
     controls: Query<(&Interaction, &TouchControl), With<Button>>,
     mut player: Query<&mut Transform, With<Player>>,
 ) {
+    if !started.0 { return; }
     let Ok(mut transform) = player.get_single_mut() else {
         return;
     };
@@ -191,10 +264,12 @@ fn move_player(
 }
 
 fn camera_look(
+    started: Res<GameStarted>,
     touches: Res<Touches>,
     windows: Query<&Window, With<PrimaryWindow>>,
     mut state: ResMut<CameraLookState>,
 ) {
+    if !started.0 { state.last_position = None; return; }
     let Ok(window) = windows.get_single() else { return; };
     // Reserve the left side for movement; drag on the right to orbit.
     let active_touch = touches.iter()
@@ -214,10 +289,12 @@ fn camera_look(
 }
 
 fn follow_player(
+    started: Res<GameStarted>,
     player: Query<&Transform, With<Player>>,
     mut camera: Query<&mut Transform, (With<Camera3d>, Without<Player>)>,
     state: Res<CameraLookState>,
 ) {
+    if !started.0 { return; }
     let Ok(player) = player.get_single() else { return; };
     let Ok(mut camera) = camera.get_single_mut() else { return; };
     let target = player.translation + Vec3::Y * 0.65;
