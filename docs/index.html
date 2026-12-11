@@ -36,6 +36,126 @@ header{background:rgba(11,16,13,.58);border-bottom:1px solid rgba(224,255,215,.1
 @media(max-width:760px){.card{border-radius:16px}.callout{border-radius:18px}.section{padding:58px 0}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 
+
+/* Full Liquid Glass — mobile-first visual pass */
+:root{
+ --bg:#07100b;--panel:rgba(229,255,222,.055);--line:rgba(230,255,224,.19);
+ --muted:#a9b8a8;--text:#f3f8ef;--green:#a8f36c;--lime:#c5ff86;
+ --glass:rgba(220,255,215,.075);--glass-edge:rgba(235,255,230,.25)
+}
+html{background:#07100b}
+body{
+ background:
+  radial-gradient(ellipse at 12% 15%,rgba(92,159,67,.22),transparent 42%),
+  radial-gradient(ellipse at 95% 52%,rgba(50,105,75,.17),transparent 38%),
+  linear-gradient(145deg,#0b160e,#050a07 70%);
+ background-attachment:fixed
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(115deg,rgba(255,255,255,.025),transparent 35%,rgba(172,255,137,.025) 70%,transparent);
+}
+.wrap{width:min(1120px,calc(100% - 48px))}
+header{
+ height:88px;background:rgba(5,12,8,.48);
+ border-bottom:1px solid rgba(230,255,225,.17);
+ box-shadow:0 8px 40px rgba(0,0,0,.14);
+ backdrop-filter:blur(32px) saturate(180%);-webkit-backdrop-filter:blur(32px) saturate(180%)
+}
+.brand{font-size:clamp(20px,3vw,27px);letter-spacing:-.065em}
+.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#caff8a,#83dc4e);box-shadow:0 0 35px rgba(166,237,104,.24)}
+.links{gap:24px}
+.links a{transition:color .2s ease}
+.btn{
+ padding:14px 23px;border-radius:999px;
+ background:linear-gradient(135deg,#c4ff85,#8ee852);
+ border:1px solid rgba(255,255,255,.34);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 35px rgba(129,219,76,.18);
+}
+.btn:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.btn.ghost{
+ color:#f3f8ef;background:rgba(239,255,235,.075);
+ border:1px solid rgba(235,255,230,.25);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 32px rgba(0,0,0,.12);
+ backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%)
+}
+.hero{padding:clamp(90px,13vw,170px) 0 105px}
+.hero:after{
+ width:min(850px,95vw);height:min(850px,95vw);right:-25%;top:-20%;
+ border:1px solid rgba(205,255,187,.12);
+ box-shadow:0 0 0 65px rgba(205,255,187,.025),0 0 0 130px rgba(205,255,187,.018),inset 0 0 90px rgba(205,255,187,.025)
+}
+.eyebrow{
+ background:rgba(224,255,219,.065);border:1px solid rgba(230,255,225,.26);
+ color:#c5d2c1;border-radius:999px;padding:12px 19px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 28px rgba(0,0,0,.12);
+ backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%)
+}
+h1{font-size:clamp(60px,11vw,126px);line-height:.92;letter-spacing:-.09em;margin:38px 0 32px}
+.lead{font-size:clamp(18px,2.2vw,24px);line-height:1.75;color:#b6c3b3;max-width:760px}
+.hero-meta{
+ border:1px solid rgba(235,255,230,.16);border-radius:22px;padding:20px 22px;
+ background:rgba(226,255,220,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+}
+.section{border-top:1px solid rgba(230,255,225,.12);padding:100px 0}
+.section-head{margin-bottom:42px}
+.section-intro{color:#b1c0af;font-size:16px;line-height:1.8}
+.card,.terminal,.roadmap,.comments-panel,.callout{
+ background:linear-gradient(145deg,rgba(237,255,232,.105),rgba(225,255,220,.025));
+ border:1px solid rgba(235,255,230,.2);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.035),0 22px 65px rgba(0,0,0,.2);
+ backdrop-filter:blur(30px) saturate(165%);-webkit-backdrop-filter:blur(30px) saturate(165%)
+}
+.card{border-radius:24px;padding:30px;min-height:230px}
+.card h3{font-size:22px}
+.card p,.phase p{font-size:14px;line-height:1.75}
+.terminal,.roadmap,.comments-panel{border-radius:24px}
+.termbar{background:rgba(255,255,255,.06)}
+.termcontent{background:rgba(0,0,0,.12);font-size:13px}
+.roadmap{overflow:hidden}
+.phase{background:rgba(255,255,255,.025);padding:25px}
+.callout{border-radius:28px;padding:clamp(28px,5vw,52px);background:linear-gradient(125deg,rgba(164,239,105,.16),rgba(237,255,232,.045) 65%,rgba(255,255,255,.025))}
+.callout h2{font-size:clamp(32px,5vw,52px)}
+.comments-panel{padding:30px}
+.status{border-radius:999px;padding:5px 10px;background:rgba(166,237,104,.08)}
+footer{border-color:rgba(230,255,225,.14);color:#9eae9b}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 44px)}
+ header{height:82px}
+ .hero{padding:185px 0 70px}
+ .hero:after{right:-65%;top:110px;opacity:.9}
+ .eyebrow{font-size:10px;padding:11px 16px}
+ h1{font-size:clamp(58px,12vw,86px);margin:44px 0 34px;letter-spacing:-.085em}
+ .lead{font-size:clamp(18px,4.8vw,22px);line-height:1.8}
+ .actions{gap:12px}
+ .actions .btn{min-height:52px}
+ .hero-meta{margin-top:48px;gap:14px 20px;border-radius:20px}
+ .section{padding:76px 0}
+ .card{padding:25px;border-radius:22px;min-height:0}
+ .card h3{margin-top:22px}
+ .roadmap{border-radius:22px}
+ .phase{padding:19px}
+ .callout{border-radius:24px}
+ .comments-panel{padding:22px}
+ body{padding-bottom:92px}
+}
+/* Floating glass navigation dock */
+.mobile-dock{display:none}
+@media(max-width:760px){
+ .mobile-dock{
+  display:flex;position:fixed;z-index:20;left:14px;right:14px;bottom:12px;
+  align-items:center;justify-content:space-around;gap:3px;padding:9px 7px;
+  border:1px solid rgba(239,255,234,.25);border-radius:24px;
+  background:rgba(222,255,218,.13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 45px rgba(0,0,0,.38);
+  backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%)
+ }
+ .mobile-dock a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:#eaf5e6;font-size:10px;line-height:1.2;padding:7px 2px;border-radius:16px}
+ .mobile-dock a span:first-child{font-size:20px;line-height:1.15}
+ .mobile-dock a:active,.mobile-dock a:focus{background:rgba(190,255,161,.2);outline:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -87,4 +207,5 @@ header{background:rgba(11,16,13,.58);border-bottom:1px solid rgba(224,255,215,.1
 })();
 </script>
 
+<nav class="mobile-dock" aria-label="Navigasi cepat"><a href="#"><span>⌂</span><span>Beranda</span></a><a href="#download"><span>↓</span><span>Unduh</span></a><a href="#comments"><span>◌</span><span>Komen</span></a><a href="#tech"><span>⚙</span><span>Teknologi</span></a><a href="https://github.com/AisyarMC12/Minevex" target="_blank" rel="noreferrer"><span>⌕</span><span>Cari</span></a></nav>
 </body></html>
