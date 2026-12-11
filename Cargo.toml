@@ -12,7 +12,12 @@ crate-type = ["cdylib"]
 package = "com.minevex.game"
 apk_name = "Minevex"
 label = "Minevex"
+fullscreen = true
 build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.application.activity]
+orientation = "landscape"
+config_changes = "orientation|keyboardHidden|screenSize"
 
 [package.metadata.android.sdk]
 min_sdk_version = 26
