@@ -40,6 +40,9 @@ struct GameStarted(bool);
 struct MainMenuRoot;
 
 #[derive(Component)]
+struct MenuCamera;
+
+#[derive(Component)]
 struct StartGameButton;
 
 #[derive(Component, Clone, Copy)]
@@ -111,7 +114,7 @@ fn spawn_game_world(
 
 
 fn setup_menu(mut commands: Commands) {
-    commands.spawn(Camera2d);
+    commands.spawn((Camera2d, MenuCamera));
     commands.spawn((
         MainMenuRoot,
         Node {
@@ -159,6 +162,7 @@ fn start_game(
     mut commands: Commands,
     buttons: Query<&Interaction, (Changed<Interaction>, With<StartGameButton>)>,
     menu: Query<Entity, With<MainMenuRoot>>,
+    menu_camera: Query<Entity, With<MenuCamera>>, 
     mut started: ResMut<GameStarted>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -168,15 +172,16 @@ fn start_game(
     spawn_game_world(&mut commands, &mut meshes, &mut materials);
     setup_touch_controls(&mut commands);
     for entity in &menu { commands.entity(entity).despawn_recursive(); }
+    for entity in &menu_camera { commands.entity(entity).despawn(); }
 }
 
 fn setup_touch_controls(commands: &mut Commands) {
     // Translucent, rounded touch controls: directional pad at left, jump at right.
     spawn_control(commands, "▲", TouchControl::Forward, 82.0, 150.0, 58.0);
-    spawn_control(&mut commands, "▼", TouchControl::Back, 82.0, 20.0, 58.0);
-    spawn_control(&mut commands, "◀", TouchControl::Left, 20.0, 85.0, 58.0);
-    spawn_control(&mut commands, "▶", TouchControl::Right, 144.0, 85.0, 58.0);
-    spawn_control(&mut commands, "JUMP", TouchControl::Jump, 0.0, 0.0, 82.0);
+    spawn_control(commands, "▼", TouchControl::Back, 82.0, 20.0, 58.0);
+    spawn_control(commands, "◀", TouchControl::Left, 20.0, 85.0, 58.0);
+    spawn_control(commands, "▶", TouchControl::Right, 144.0, 85.0, 58.0);
+    spawn_control(commands, "JUMP", TouchControl::Jump, 0.0, 0.0, 82.0);
 }
 
 fn spawn_control(
