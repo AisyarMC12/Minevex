@@ -1,9 +1,0 @@
-{
-  "id": "example",
-  "name": "Example Mod",
-  "version": "1.0.0",
-  "author": "Minevex Community",
-  "description": "Contoh mod sederhana yang menambahkan aksi pada menu Mod Minevex.",
-  "enabled": false,
-  "code": "api.log('Example Mod aktif!');\napi.addMenuAction('Sapa dari Mod', () => api.notify('Halo! Example Mod berhasil berjalan.'));"
-}
