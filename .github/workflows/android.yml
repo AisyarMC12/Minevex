@@ -48,6 +48,20 @@ jobs:
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
 
+      - name: Generate temporary CI signing key
+        run: |
+          KEYSTORE="$RUNNER_TEMP/minevex-ci.keystore"
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt -v \
+            -keystore "$KEYSTORE" \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
+            -alias minevex-ci \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Minevex CI, O=Minevex, C=ID"
+          echo "CARGO_APK_RELEASE_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Build release APK
         run: cargo apk build --release --target aarch64-linux-android
 
