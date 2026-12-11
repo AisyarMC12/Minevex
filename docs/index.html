@@ -45,9 +45,46 @@ header{background:rgba(11,16,13,.58);border-bottom:1px solid rgba(224,255,215,.1
 <section class="section" id="about"><div class="wrap"><div class="section-head"><div><div class="mono">01 / The idea</div><h2>Dunia blok.<br>Fondasi baru.</h2></div><p class="section-intro">Bukan sekadar port. Minevex mengeksplorasi bagaimana pengalaman sandbox berbasis blok dapat dibangun dengan fondasi native Rust.</p></div><div class="grid"><article class="card"><span class="num">01 — OPEN WORLD</span><h3>Bangun dan jelajahi</h3><p>Tujuan jangka panjangnya adalah menghadirkan dunia sandbox berbasis blok untuk dijelajahi, dibangun, dan dimainkan.</p></article><article class="card"><span class="num">02 — CUSTOM CONTENT</span><h3>Resource pack support</h3><p>Dirancang dengan arah kompatibilitas resource pack Bedrock, termasuk pack visual seperti Actions & Stuff. Dukungan aktual masih dalam pengembangan.</p></article><article class="card"><span class="num">03 — MOBILE FIRST</span><h3>Dibuat untuk Android</h3><p>Pengembangan menargetkan perangkat Android dengan perhatian pada kontrol sentuh, ukuran aset, dan performa.</p></article></div></div></section>
 <section class="section" id="tech"><div class="wrap manifesto"><div><div class="mono">02 / Under the hood</div><h2>Rust at<br>the core.</h2><p class="section-intro">Minevex direncanakan ditulis ulang menggunakan Rust. Fokus awalnya adalah membangun fondasi engine yang modular sebelum fitur gameplay yang lebih besar.</p></div><div class="terminal"><div class="termbar"><i></i><i></i><i></i></div><div class="termcontent"><div><span class="orange">$</span> minevex --platform android</div><div class="green">» Minevex development build</div><div>engine: <span class="green">rust</span></div><div>target: <span class="green">aarch64-android</span></div><div>resource_packs: <span class="orange">planned</span></div><div>world_renderer: <span class="orange">in progress</span></div><div class="indent">...</div><div class="green">» Building the foundations.</div></div></div></div></section>
 <section class="section" id="roadmap"><div class="wrap"><div class="section-head"><div><div class="mono">03 / What's next</div><h2>Road to Minevex.</h2></div><p class="section-intro">Tahapan ini adalah arah pengembangan, bukan klaim bahwa fitur sudah tersedia.</p></div><div class="roadmap"><article class="phase"><small>PHASE 01</small><h3>Project setup</h3><p>Struktur Rust, Android toolchain, dan CI build.</p><span class="status">Starting point</span></article><article class="phase"><small>PHASE 02</small><h3>Core engine</h3><p>Rendering, input, resource loading, dan sistem dunia.</p></article><article class="phase"><small>PHASE 03</small><h3>Bedrock packs</h3><p>Parser manifest, tekstur, model, dan resource pack.</p></article><article class="phase"><small>PHASE 04</small><h3>Playable build</h3><p>Gameplay dasar dan pengujian di perangkat Android.</p></article></div></div></section>
-<section class="section" id="download"><div class="wrap"><div class="section-head"><div><div class="mono">04 / Get Minevex</div><h2>Download<br>Minevex.</h2></div><p class="section-intro">Halaman download akan menyediakan file APK resmi setelah Minevex mencapai rilis pertama.</p></div><div class="callout"><div><div class="mono">COMING SOON</div><h2>Belum tersedia.</h2><p>Minevex masih dalam tahap pengembangan. Belum ada APK resmi untuk diunduh. Kunjungi GitHub untuk mengikuti pengumuman rilis.</p></div><a class="btn ghost" href="https://github.com/AisyarMC12/Minevex/releases" target="_blank" rel="noreferrer">Cek halaman Releases ↗</a></div></div></section>
+<section class="section" id="download"><div class="wrap"><div class="section-head"><div><div class="mono">04 / Get Minevex</div><h2>Download<br>Minevex.</h2></div><p class="section-intro">Rilis terbaru Minevex akan ditampilkan otomatis dari GitHub. File APK tersedia langsung dari halaman ini.</p></div><div class="callout" id="release-card"><div><div class="mono" id="release-status">MEMUAT RELEASE</div><h2 id="release-title">Mencari versi terbaru…</h2><p id="release-info">Menghubungkan ke GitHub Releases.</p><p id="release-assets" style="margin-top:14px"></p></div><a class="btn ghost" id="release-download" href="https://github.com/AisyarMC12/Minevex/releases" target="_blank" rel="noreferrer">Buka Releases ↗</a></div><p class="comments-note" style="margin-top:14px">Daftar ini mencakup pre-release dan release publik. Jika APK belum tersedia, buka halaman Releases untuk melihat detailnya.</p></div></section>
 <section class="section" id="comments"><div class="wrap"><div class="section-head"><div><div class="mono">05 / Community</div><h2>Diskusi<br>Minevex.</h2></div><p class="section-intro">Punya saran, menemukan bug, atau ingin berbagi pendapat? Tinggalkan komentar untuk komunitas Minevex.</p></div><div class="comments-panel"><p class="comments-note">Komentar menggunakan akun GitHub. Kamu bisa menulis komentar dan membalas komentar orang lain. Jika kolom belum muncul, admin perlu memasang aplikasi Utterances pada repository Minevex terlebih dahulu. <a href="https://github.com/apps/utterances" target="_blank" rel="noreferrer">Pasang Utterances ↗</a></p><script src="https://utteranc.es/client.js" repo="AisyarMC12/Minevex" issue-term="pathname" label="comments" theme="github-dark" crossorigin="anonymous" async></script></div></div></section>
 <section class="section"><div class="wrap"><div class="callout"><div><div class="mono">06 / Follow development</div><h2>Made in the open.</h2><p>Ikuti progres, lihat source code, atau bantu pengembangan Minevex di GitHub.</p></div><a class="btn" href="https://github.com/AisyarMC12/Minevex" target="_blank" rel="noreferrer">Buka GitHub ↗</a></div></div></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 Minevex Project · Built with curiosity.</span><span>Minevex is an independent project and is not affiliated with Mojang or Microsoft.</span></div></footer>
+
+<script>
+(async function(){
+ const api='https://api.github.com/repos/AisyarMC12/Minevex/releases?per_page=10';
+ const status=document.getElementById('release-status');
+ const title=document.getElementById('release-title');
+ const info=document.getElementById('release-info');
+ const assetsBox=document.getElementById('release-assets');
+ const mainLink=document.getElementById('release-download');
+ const releasesUrl='https://github.com/AisyarMC12/Minevex/releases';
+ try{
+  const response=await fetch(api,{headers:{'Accept':'application/vnd.github+json'}});
+  if(!response.ok) throw new Error('GitHub API: '+response.status);
+  const releases=await response.json();
+  const release=releases.find(r=>!r.draft && (r.assets||[]).some(a=>/\.apk$/i.test(a.name)));
+  if(!release) throw new Error('Belum ada release dengan file APK.');
+  const apks=release.assets.filter(a=>/\.apk$/i.test(a.name));
+  const preferred=apks.find(a=>a.name==='Minevex.apk')||apks[0];
+  status.textContent=release.prerelease?'PRE-RELEASE TERBARU':'RELEASE TERBARU';
+  title.textContent=release.name||release.tag_name;
+  info.textContent='Versi '+release.tag_name+' · '+new Date(release.published_at||release.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' · '+(preferred.size/1048576).toFixed(1)+' MB';
+  mainLink.href=preferred.browser_download_url;
+  mainLink.textContent='Download '+preferred.name+' ↓';
+  assetsBox.innerHTML='';
+  apks.filter(a=>a.id!==preferred.id).forEach(a=>{
+   const link=document.createElement('a');link.href=a.browser_download_url;link.textContent='Unduh '+a.name;link.style.cssText='display:inline-block;margin:0 14px 8px 0;color:var(--green);text-decoration:underline;font-size:13px';link.rel='noreferrer';assetsBox.appendChild(link);
+  });
+  const details=document.createElement('a');details.href=release.html_url;details.textContent='Lihat catatan release ↗';details.style.cssText='display:inline-block;margin:0 14px 8px 0;color:var(--green);text-decoration:underline;font-size:13px';details.rel='noreferrer';assetsBox.appendChild(details);
+ }catch(error){
+  status.textContent='RELEASE TIDAK DAPAT DIMUAT';
+  title.textContent='Lihat Minevex di GitHub';
+  info.textContent=error.message+' Kamu tetap bisa membuka daftar release melalui tombol ini.';
+  mainLink.href=releasesUrl;mainLink.textContent='Buka GitHub Releases ↗';
+ }
+})();
+</script>
+
 </body></html>
