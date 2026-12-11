@@ -207,5 +207,13 @@ footer{border-color:rgba(230,255,225,.14);color:#9eae9b}
 })();
 </script>
 
-<nav class="mobile-dock" aria-label="Navigasi cepat"><a href="#"><span>⌂</span><span>Beranda</span></a><a href="#download"><span>↓</span><span>Unduh</span></a><a href="#comments"><span>◌</span><span>Komen</span></a><a href="#tech"><span>⚙</span><span>Teknologi</span></a><a href="https://github.com/AisyarMC12/Minevex" target="_blank" rel="noreferrer"><span>⌕</span><span>Cari</span></a></nav>
+<nav class="mobile-dock" aria-label="Navigasi cepat"><a href="#"><span>⌂</span><span>Beranda</span></a><a href="#download"><span>↓</span><span>Unduh</span></a><a href="#comments"><span>◌</span><span>Komen</span></a><a href="#tech"><span>⚙</span><span>Teknologi</span></a><a href="https://github.com/AisyarMC12/Minevex" target="_blank" rel="noopener noreferrer"><span>GH</span><span>GitHub</span></a></nav>
+
+<script>
+/* Open every site link in a separate tab, including section navigation. */
+document.querySelectorAll('a[href]').forEach(function(link){
+ link.setAttribute('target','_blank');
+ link.setAttribute('rel','noopener noreferrer');
+});
+</script>
 </body></html>
