@@ -31,6 +31,23 @@ Initial scope: block and item textures. UI textures, entity models, animations, 
 - Do not package Minecraft game files. Users must supply their own legally obtained game files as required by Starling.
 - Do not claim an APK is ready until the Android build succeeds and the artifact is checked.
 
+
+## Important upstream license conditions
+
+The current Starling license is PolyForm Shield 1.0.0 plus Starling Additional Terms 1.0. A Minevex fork must be treated as a fork under those terms, not as a normal MIT-only dependency.
+
+Before publishing a Minevex build based on Starling, verify and satisfy at least these conditions from the current upstream terms:
+
+- The complete source for each released build is public and free from the day of release.
+- The fork, builds, updates and features are free; no ads, paid placement, shop, paid cosmetics, pay-to-win, paid tiers or early access.
+- No user-data sale or trade; donations, if any, must be a non-interrupting plain link/button and unlock nothing.
+- The whole product shipped with or used to install, start or update the fork must meet the same free/open conditions.
+- State that Minevex is based on Starling and link to https://github.com/starling-client/starling.
+- Do not use Starling's logo/icon as Minevex branding, or its sign-in, update, telemetry or signing services unless the published policy allows it.
+- Include the required copyright notice and the applicable license terms with distributed copies.
+
+This is a release gate. If Minevex cannot meet these conditions, do not distribute a Starling-based Minevex fork; reassess the licensing and obtain qualified legal advice first.
+
 ## Upstream
 
 - Repository: https://github.com/starling-client/starling
