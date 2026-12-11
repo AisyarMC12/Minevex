@@ -7,6 +7,7 @@ use bevy::{
 };
 
 const CHUNK_SIZE: i32 = 16;
+const MOVE_SPEED: f32 = 4.0;
 
 #[derive(Component)]
 struct VoxelChunk {
@@ -14,11 +15,24 @@ struct VoxelChunk {
     size: i32,
 }
 
+#[derive(Component)]
+struct Player;
+
+#[derive(Component, Clone, Copy)]
+enum TouchControl {
+    Forward,
+    Back,
+    Left,
+    Right,
+    Jump,
+}
+
 #[bevy_main]
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
-        .add_systems(Startup, (setup_scene, report_resource_pack_support))
+        .add_systems(Startup, (setup_scene, setup_touch_controls, report_resource_pack_support))
+        .add_systems(Update, (move_player, follow_player))
         .run();
 }
 
@@ -45,10 +59,14 @@ fn setup_scene(
         perceptual_roughness: 1.0,
         ..default()
     });
+    let player_material = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.25, 0.65, 0.95),
+        perceptual_roughness: 0.85,
+        ..default()
+    });
 
-    let chunk_mesh = build_flat_chunk_mesh(CHUNK_SIZE);
     commands.spawn((
-        Mesh3d(meshes.add(chunk_mesh)),
+        Mesh3d(meshes.add(build_flat_chunk_mesh(CHUNK_SIZE))),
         MeshMaterial3d(grass),
         Transform::from_xyz(0.0, -1.0, 0.0),
         VoxelChunk {
@@ -56,6 +74,119 @@ fn setup_scene(
             size: CHUNK_SIZE,
         },
     ));
+
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(0.7, 1.8, 0.7))),
+        MeshMaterial3d(player_material),
+        Transform::from_xyz(7.5, 0.9, 7.5),
+        Player,
+    ));
+}
+
+fn setup_touch_controls(mut commands: Commands) {
+    // Translucent, rounded touch controls: directional pad at left, jump at right.
+    spawn_control(&mut commands, "▲", TouchControl::Forward, 82.0, 150.0, 58.0);
+    spawn_control(&mut commands, "▼", TouchControl::Back, 82.0, 20.0, 58.0);
+    spawn_control(&mut commands, "◀", TouchControl::Left, 20.0, 85.0, 58.0);
+    spawn_control(&mut commands, "▶", TouchControl::Right, 144.0, 85.0, 58.0);
+    spawn_control(&mut commands, "JUMP", TouchControl::Jump, 0.0, 0.0, 82.0);
+}
+
+fn spawn_control(
+    commands: &mut Commands,
+    label: &'static str,
+    control: TouchControl,
+    left: f32,
+    bottom: f32,
+    size: f32,
+) {
+    let mut node = Node {
+        position_type: PositionType::Absolute,
+        width: Val::Px(size),
+        height: Val::Px(size),
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        ..default()
+    };
+
+    if matches!(control, TouchControl::Jump) {
+        node.right = Val::Px(28.0);
+        node.bottom = Val::Px(38.0);
+        node.width = Val::Px(size + 10.0);
+        node.height = Val::Px(size + 10.0);
+    } else {
+        node.left = Val::Px(left);
+        node.bottom = Val::Px(bottom);
+    }
+
+    commands.spawn((
+        Button,
+        node,
+        BackgroundColor(Color::srgba(0.72, 0.9, 0.76, 0.22)),
+        BorderRadius::all(Val::Px(size * 0.28)),
+        control,
+    )).with_children(|parent| {
+        parent.spawn((
+            Text::new(label),
+            TextFont {
+                font_size: if label == "JUMP" { 15.0 } else { 25.0 },
+                ..default()
+            },
+            TextColor(Color::srgba(0.94, 1.0, 0.91, 0.96)),
+        ));
+    });
+}
+
+fn move_player(
+    time: Res<Time>,
+    controls: Query<(&Interaction, &TouchControl), With<Button>>,
+    mut player: Query<&mut Transform, With<Player>>,
+) {
+    let Ok(mut transform) = player.get_single_mut() else {
+        return;
+    };
+
+    let mut direction = Vec3::ZERO;
+    let mut jump = false;
+    for (interaction, control) in &controls {
+        if *interaction != Interaction::Pressed {
+            continue;
+        }
+        match control {
+            TouchControl::Forward => direction.z -= 1.0,
+            TouchControl::Back => direction.z += 1.0,
+            TouchControl::Left => direction.x -= 1.0,
+            TouchControl::Right => direction.x += 1.0,
+            TouchControl::Jump => jump = true,
+        }
+    }
+
+    if direction.length_squared() > 0.0 {
+        transform.translation += direction.normalize() * MOVE_SPEED * time.delta_seconds();
+    }
+    if jump && transform.translation.y <= 0.91 {
+        transform.translation.y = 2.4;
+    } else if transform.translation.y > 0.91 {
+        transform.translation.y = (transform.translation.y - 5.5 * time.delta_seconds()).max(0.9);
+    }
+
+    transform.translation.x = transform.translation.x.clamp(0.5, CHUNK_SIZE as f32 - 0.5);
+    transform.translation.z = transform.translation.z.clamp(0.5, CHUNK_SIZE as f32 - 0.5);
+}
+
+fn follow_player(
+    player: Query<&Transform, (With<Player>, Changed<Transform>)>,
+    mut camera: Query<&mut Transform, (With<Camera3d>, Without<Player>)>,
+) {
+    let Ok(player) = player.get_single() else {
+        return;
+    };
+    let Ok(mut camera) = camera.get_single_mut() else {
+        return;
+    };
+    let target = player.translation;
+    camera.translation = target + Vec3::new(5.0, 7.0, 8.0);
+    camera.look_at(target, Vec3::Y);
 }
 
 fn build_flat_chunk_mesh(size: i32) -> Mesh {
@@ -64,14 +195,10 @@ fn build_flat_chunk_mesh(size: i32) -> Mesh {
     let mut uvs: Vec<[f32; 2]> = Vec::new();
     let mut indices: Vec<u32> = Vec::new();
 
-    // Merge the top faces of all surface blocks into one mesh.
     for x in 0..size {
         for z in 0..size {
             push_quad(
-                &mut positions,
-                &mut normals,
-                &mut uvs,
-                &mut indices,
+                &mut positions, &mut normals, &mut uvs, &mut indices,
                 [
                     [x as f32, 1.0, z as f32],
                     [x as f32, 1.0, (z + 1) as f32],
@@ -83,7 +210,6 @@ fn build_flat_chunk_mesh(size: i32) -> Mesh {
         }
     }
 
-    // Add the exposed dirt sides around the chunk perimeter.
     let s = size as f32;
     let side_faces = [
         ([[0.0, 0.0, 0.0], [s, 0.0, 0.0], [s, 1.0, 0.0], [0.0, 1.0, 0.0]], [0.0, 0.0, -1.0]),
@@ -91,22 +217,11 @@ fn build_flat_chunk_mesh(size: i32) -> Mesh {
         ([[0.0, 0.0, s], [0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, s]], [-1.0, 0.0, 0.0]),
         ([[s, 0.0, 0.0], [s, 0.0, s], [s, 1.0, s], [s, 1.0, 0.0]], [1.0, 0.0, 0.0]),
     ];
-
     for (corners, normal) in side_faces {
-        push_quad(
-            &mut positions,
-            &mut normals,
-            &mut uvs,
-            &mut indices,
-            corners,
-            normal,
-        );
+        push_quad(&mut positions, &mut normals, &mut uvs, &mut indices, corners, normal);
     }
 
-    let mut mesh = Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    );
+    let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::default());
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
@@ -137,4 +252,5 @@ fn report_resource_pack_support(query: Query<&VoxelChunk>) {
         );
     }
     info!("Bedrock manifest import is the first resource-pack milestone.");
+    info!("Touch HUD ready: movement pad and jump button.");
 }
