@@ -2938,7 +2938,6 @@ function attackMob(ex,ey,ez,dx,dy,dz){
 const VEX_KEY='minevex.vexloader.mods.v1';
 let vexMods=[];
 const vexLoaded=new Set();
-const vexEvents={};
 function vexLog(text){
   const el=$('#vex-log');if(!el)return;
   const stamp=new Date().toLocaleTimeString();
@@ -2988,13 +2987,6 @@ function vexAPI(mod){
       const btn=document.createElement('button');btn.className='b';btn.type='button';btn.textContent=label;
       btn.onclick=()=>{try{callback()}catch(e){vexLog('Aksi '+label+' gagal: '+e.message)}};
       box.append(btn);
-    },
-    on:(event,callback)=>{
-      if(typeof callback!=='function')return;
-      (vexEvents[event]||(vexEvents[event]=[])).push(callback);
-    },
-    emit:(event,data)=>{
-      (vexEvents[event]||[]).forEach(fn=>{try{fn(data)}catch(e){vexLog('Event '+event+': '+e.message)}});
     },
     game:{
       getWorldName:()=>typeof wd!=='undefined'&&wd?wd.name||'World':'',
