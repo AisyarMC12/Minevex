@@ -8,6 +8,21 @@ use bevy::{
 
 const CHUNK_SIZE: i32 = 16;
 const MOVE_SPEED: f32 = 4.0;
+const CAMERA_SENSITIVITY: f32 = 0.008;
+const CAMERA_DISTANCE: f32 = 9.5;
+
+#[derive(Resource)]
+struct CameraLookState {
+    last_position: Option<Vec2>,
+    yaw: f32,
+    pitch: f32,
+}
+
+impl Default for CameraLookState {
+    fn default() -> Self {
+        Self { last_position: None, yaw: 0.56, pitch: 0.62 }
+    }
+}
 
 #[derive(Component)]
 struct VoxelChunk {
@@ -31,8 +46,9 @@ enum TouchControl {
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
+        .init_resource::<CameraLookState>()
         .add_systems(Startup, (setup_scene, setup_touch_controls, report_resource_pack_support))
-        .add_systems(Update, (move_player, follow_player))
+        .add_systems(Update, (move_player, camera_look, follow_player))
         .run();
 }
 
@@ -174,18 +190,44 @@ fn move_player(
     transform.translation.z = transform.translation.z.clamp(0.5, CHUNK_SIZE as f32 - 0.5);
 }
 
-fn follow_player(
-    player: Query<&Transform, (With<Player>, Changed<Transform>)>,
-    mut camera: Query<&mut Transform, (With<Camera3d>, Without<Player>)>,
+fn camera_look(
+    touches: Res<Touches>,
+    windows: Query<&Window, With<PrimaryWindow>>,
+    mut state: ResMut<CameraLookState>,
 ) {
-    let Ok(player) = player.get_single() else {
-        return;
-    };
-    let Ok(mut camera) = camera.get_single_mut() else {
-        return;
-    };
-    let target = player.translation;
-    camera.translation = target + Vec3::new(5.0, 7.0, 8.0);
+    let Ok(window) = windows.get_single() else { return; };
+    // Reserve the left side for movement; drag on the right to orbit.
+    let active_touch = touches.iter()
+        .find(|touch| touch.position().x > window.width() * 0.42);
+    if let Some(touch) = active_touch {
+        let position = touch.position();
+        if let Some(previous) = state.last_position {
+            let delta = position - previous;
+            state.yaw -= delta.x * CAMERA_SENSITIVITY;
+            state.pitch = (state.pitch + delta.y * CAMERA_SENSITIVITY)
+                .clamp(-0.15, 1.35);
+        }
+        state.last_position = Some(position);
+    } else {
+        state.last_position = None;
+    }
+}
+
+fn follow_player(
+    player: Query<&Transform, With<Player>>,
+    mut camera: Query<&mut Transform, (With<Camera3d>, Without<Player>)>,
+    state: Res<CameraLookState>,
+) {
+    let Ok(player) = player.get_single() else { return; };
+    let Ok(mut camera) = camera.get_single_mut() else { return; };
+    let target = player.translation + Vec3::Y * 0.65;
+    let horizontal = CAMERA_DISTANCE * state.pitch.cos();
+    let offset = Vec3::new(
+        state.yaw.sin() * horizontal,
+        CAMERA_DISTANCE * state.pitch.sin() + 1.5,
+        state.yaw.cos() * horizontal,
+    );
+    camera.translation = target + offset;
     camera.look_at(target, Vec3::Y);
 }
 
