@@ -138,7 +138,7 @@ fn setup_menu(mut commands: Commands) {
                 ..default()
             },
             BackgroundColor(Color::srgba(0.72, 0.88, 1.0, 0.12)),
-            BorderColor::all(Color::srgba(0.85, 0.95, 1.0, 0.34)),
+            BorderColor(Color::srgba(0.85, 0.95, 1.0, 0.34)),
             BorderRadius::all(Val::Px(28.0)),
         )).with_children(|panel| {
             panel.spawn((Text::new("MINEVEX"), TextFont { font_size: 48.0, ..default() }, TextColor(Color::srgb(0.88, 0.96, 1.0))));
@@ -271,7 +271,7 @@ fn move_player(
 fn camera_look(
     started: Res<GameStarted>,
     touches: Res<Touches>,
-    windows: Query<&Window, With<PrimaryWindow>>,
+    windows: Query<&Window>,
     mut state: ResMut<CameraLookState>,
 ) {
     if !started.0 { state.last_position = None; return; }
