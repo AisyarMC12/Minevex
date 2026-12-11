@@ -4,10 +4,23 @@ This branch prepares Minevex to move from the Bevy prototype to Starling.
 
 ## Target
 
-- Base game: Starling (the Android port of Horizon), tracking the upstream `starling` branch.
+- Base game: Starling (the Android port of Horizon), tracked as an upstream Git submodule.
+- Upstream branch: `starling`; this repository pins a specific upstream commit for reproducible builds.
 - Game version: the Minecraft Java Edition version supported by the selected Starling release.
 - App identity: Minevex branding, package identity, launcher presentation and release workflow.
 - Android target: ARM64 first; validate other ABIs separately.
+
+## Upstream source integration
+
+Starling is tracked at `./starling-upstream` as a Git submodule, rather than copied into Minevex. This preserves upstream history, notices, and licensing boundaries while making the full source available in a recursive clone.
+
+- Repository: https://github.com/starling-client/starling
+- Branch tracked: `starling`
+- Pinned upstream commit: `f7104d9e49374e834aa0ff3b76a2b6f8a8ae1e75`
+- Clone this branch with source included: `git clone --recurse-submodules --branch starling-migration https://github.com/AisyarMC12/Minevex.git`
+- If already cloned: `git submodule update --init --recursive`
+
+The submodule pointer is the first integration step. It does not yet make Minevex's Android package build as Minevex: branding, package identity, build workflow, and device testing remain separate tasks.
 
 ## Resource-pack compatibility
 
@@ -31,7 +44,6 @@ Initial scope: block and item textures. UI textures, entity models, animations, 
 - Do not package Minecraft game files. Users must supply their own legally obtained game files as required by Starling.
 - Do not claim an APK is ready until the Android build succeeds and the artifact is checked.
 
-
 ## Important upstream license conditions
 
 The current Starling license is PolyForm Shield 1.0.0 plus Starling Additional Terms 1.0. A Minevex fork must be treated as a fork under those terms, not as a normal MIT-only dependency.
@@ -48,17 +60,11 @@ Before publishing a Minevex build based on Starling, verify and satisfy at least
 
 This is a release gate. If Minevex cannot meet these conditions, do not distribute a Starling-based Minevex fork; reassess the licensing and obtain qualified legal advice first.
 
-## Upstream
-
-- Repository: https://github.com/starling-client/starling
-- Branch: `starling`
-- Build instructions and Android requirements: upstream README.
-
 ## Stages
 
 - [x] Create an isolated migration branch.
 - [x] Record the target architecture and Bedrock-pack compatibility boundary.
-- [ ] Import/track the Starling source and its required upstream history/notices.
+- [x] Track the upstream Starling source as a pinned Git submodule.
 - [ ] Apply Minevex branding and Android application identity.
 - [ ] Implement and test Bedrock `.mcpack` / `.zip` conversion.
 - [ ] Build and verify an ARM64 APK on CI.
