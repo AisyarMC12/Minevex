@@ -162,12 +162,12 @@ fn move_player(
     }
 
     if direction.length_squared() > 0.0 {
-        transform.translation += direction.normalize() * MOVE_SPEED * time.delta_seconds();
+        transform.translation += direction.normalize() * MOVE_SPEED * time.delta_secs();
     }
     if jump && transform.translation.y <= 0.91 {
         transform.translation.y = 2.4;
     } else if transform.translation.y > 0.91 {
-        transform.translation.y = (transform.translation.y - 5.5 * time.delta_seconds()).max(0.9);
+        transform.translation.y = (transform.translation.y - 5.5 * time.delta_secs()).max(0.9);
     }
 
     transform.translation.x = transform.translation.x.clamp(0.5, CHUNK_SIZE as f32 - 0.5);
