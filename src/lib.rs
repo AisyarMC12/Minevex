@@ -114,6 +114,10 @@ fn spawn_game_world(
 
 
 fn setup_menu(mut commands: Commands) {
+    // Match the window clear color to the menu background so the first rendered
+    // frame never flashes the default black/transparent clear color.
+    let menu_background = Color::srgb(0.025, 0.055, 0.09);
+    commands.insert_resource(ClearColor(menu_background));
     commands.spawn((Camera2d, MenuCamera));
     commands.spawn((
         MainMenuRoot,
@@ -124,7 +128,7 @@ fn setup_menu(mut commands: Commands) {
             align_items: AlignItems::Center,
             ..default()
         },
-        BackgroundColor(Color::srgba(0.025, 0.055, 0.09, 0.94)),
+        BackgroundColor(Color::srgb(0.025, 0.055, 0.09)),
     )).with_children(|root| {
         root.spawn((
             Node {
