@@ -39,7 +39,6 @@ Di dalam `code`, Vex Loader menyediakan objek `api`:
 | `api.log(teks)` | Menulis pesan ke log Vex Loader. |
 | `api.notify(teks)` | Menampilkan notifikasi di game. |
 | `api.addMenuAction(label, callback)` | Menambahkan tombol aksi di bagian Aksi Mod. |
-| `api.on(event, callback)` | Mendaftarkan callback untuk event mod. |
 | `api.game.getWorldName()` | Mengambil nama dunia yang sedang aktif. |
 | `api.game.getPlayerPosition()` | Mengambil posisi pemain `{x,y,z}`. |
 | `api.game.getBlock(x,y,z)` | Membaca ID blok pada koordinat. |
