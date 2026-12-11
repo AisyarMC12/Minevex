@@ -167,3 +167,6 @@ footer{border-color:rgba(230,255,225,.14);color:#9eae9b}
 
 .mobile-dock .github-mark{display:grid;place-items:center;width:20px;height:20px}
 .mobile-dock .github-mark svg{display:block;width:20px;height:20px}
+
+.mobile-dock .comment-mark{display:grid;place-items:center;width:20px;height:20px}
+.mobile-dock .comment-mark svg{display:block;width:20px;height:20px}
