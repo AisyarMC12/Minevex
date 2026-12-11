@@ -1,0 +1,9 @@
+{
+  "id": "contoh.vex",
+  "name": "Contoh Vex Mod",
+  "version": "1.0.0",
+  "author": "Minevex",
+  "description": "Contoh mod sederhana untuk menguji Vex Loader.",
+  "enabled": false,
+  "code": "api.log('Contoh Vex Mod berhasil dimuat!');\napi.addMenuAction('Tes Contoh Mod', () => {\n  api.notify('Vex Loader berjalan!');\n  api.log('Tombol tes diklik.');\n});"
+}
