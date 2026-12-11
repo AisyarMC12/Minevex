@@ -2,6 +2,7 @@ mod resource_pack;
 
 use bevy::{
     asset::RenderAssetUsages,
+    render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin},
     prelude::*,
     render::mesh::PrimitiveTopology,
@@ -11,6 +12,7 @@ const CHUNK_SIZE: i32 = 128;
 const MOVE_SPEED: f32 = 4.0;
 const CAMERA_SENSITIVITY: f32 = 0.008;
 const CAMERA_DISTANCE: f32 = 9.5;
+use std::sync::{mpsc::{self, Receiver, Sender}, Mutex};
 
 #[derive(Resource)]
 struct CameraLookState {
@@ -20,6 +22,18 @@ struct CameraLookState {
 
 #[derive(Resource, Default)]
 struct TouchInputState { movement: Vec2, camera_delta: Vec2, jump: bool }
+
+#[derive(Resource)]
+struct SkinImportChannel { tx: Sender<Result<Vec<u8>, String>>, rx: Mutex<Receiver<Result<Vec<u8>, String>>> }
+
+#[derive(Resource, Default)]
+struct ActiveSkin { rgba: Option<Vec<u8>>, width: u32, height: u32 }
+
+#[derive(Component)]
+struct ImportSkinButton;
+
+#[derive(Component)]
+struct SkinStatusText;
 
 #[derive(Resource, Default)]
 struct CameraMode(bool);
@@ -83,10 +97,12 @@ fn main() {
         .init_resource::<CameraLookState>()
         .init_resource::<GameStarted>()
         .init_resource::<TouchInputState>()
+        .init_resource::<ActiveSkin>()
+        .insert_resource({ let (tx, rx) = mpsc::channel(); SkinImportChannel { tx, rx: Mutex::new(rx) } })
         .init_resource::<CameraMode>()
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
         .add_systems(Startup, (setup_menu, report_resource_pack_support))
-        .add_systems(Update, (start_game, toggle_resource_packs, read_touch_input, move_player, camera_look, follow_player, toggle_camera_mode, update_fps))
+        .add_systems(Update, (start_game, toggle_resource_packs, import_skin, poll_skin_import, read_touch_input, move_player, camera_look, follow_player, toggle_camera_mode, update_fps))
         .run();
 }
 
@@ -94,6 +110,8 @@ fn spawn_game_world(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    images: &mut Assets<Image>,
+    skin: &ActiveSkin,
 ) {
     commands.spawn((
         Camera3d::default(),
@@ -114,11 +132,8 @@ fn spawn_game_world(
         perceptual_roughness: 1.0,
         ..default()
     });
-    let player_material = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.25, 0.65, 0.95),
-        perceptual_roughness: 0.85,
-        ..default()
-    });
+    let skin_texture = skin.rgba.as_ref().map(|rgba| images.add(Image::new(Extent3d { width: skin.width, height: skin.height, depth_or_array_layers: 1 }, TextureDimension::D2, rgba.clone(), TextureFormat::Rgba8UnormSrgb, RenderAssetUsages::default())));
+    let player_material = materials.add(StandardMaterial { base_color: if skin_texture.is_some() { Color::WHITE } else { Color::srgb(0.25, 0.65, 0.95) }, base_color_texture: skin_texture, perceptual_roughness: 0.85, ..default() });
 
     commands.spawn((
         Mesh3d(meshes.add(build_flat_chunk_mesh(CHUNK_SIZE))),
@@ -183,6 +198,9 @@ fn setup_menu(mut commands: Commands) {
             )).with_children(|button| {
                 button.spawn((Text::new("PLAY  →"), TextFont { font_size: 21.0, ..default() }, TextColor(Color::WHITE)));
             });
+            panel.spawn((Button, ImportSkinButton, Node { width: Val::Percent(100.0), height: Val::Px(52.0), justify_content: JustifyContent::Center, align_items: AlignItems::Center, ..default() }, BackgroundColor(Color::srgba(0.72, 0.86, 1.0, 0.20)), BorderRadius::all(Val::Px(16.0))))
+                .with_children(|button| { button.spawn((Text::new("IMPORT SKIN PNG"), TextFont { font_size: 17.0, ..default() }, TextColor(Color::WHITE))); });
+            panel.spawn((Text::new("Skin belum dipilih • 64×64 / 128×128"), SkinStatusText, TextFont { font_size: 12.0, ..default() }, TextColor(Color::srgba(0.82, 0.9, 1.0, 0.72))));
             panel.spawn((
                 Button,
                 OpenResourcePacksButton,
@@ -215,6 +233,52 @@ fn setup_menu(mut commands: Commands) {
     });
 }
 
+fn import_skin(
+    buttons: Query<&Interaction, (Changed<Interaction>, With<ImportSkinButton>)>,
+    channel: Res<SkinImportChannel>,
+) {
+    if !buttons.iter().any(|i| *i == Interaction::Pressed) { return; }
+    let tx = channel.tx.clone();
+    let result = robius_file_picker::FileDialog::new()
+        .add_filter("Minecraft skin PNG", &["png"])
+        .set_title("Choose Minecraft skin")
+        .pick_image(move |picked| {
+            let bytes = picked
+                .map_err(|e| e.to_string())
+                .and_then(|file| file.ok_or_else(|| "No file selected".to_string()))
+                .and_then(|file| file.read_bytes().map_err(|e| e.to_string()));
+            let _ = tx.send(bytes);
+        });
+    if let Err(error) = result { warn!("Could not open skin picker: {error}"); }
+}
+
+fn poll_skin_import(
+    channel: Res<SkinImportChannel>,
+    mut skin: ResMut<ActiveSkin>,
+    mut labels: Query<&mut Text, With<SkinStatusText>>,
+) {
+    let Ok(rx) = channel.rx.lock() else { return; };
+    let Ok(result) = rx.try_recv() else { return; };
+    let message = match result {
+        Ok(bytes) => match image::load_from_memory(&bytes) {
+            Ok(image) => {
+                let (width, height) = (image.width(), image.height());
+                if width != height || !matches!(width, 64 | 128) {
+                    "Format tidak valid: gunakan PNG 64x64 atau 128x128".to_string()
+                } else {
+                    skin.rgba = Some(image.to_rgba8().into_raw());
+                    skin.width = width;
+                    skin.height = height;
+                    format!("Skin terpasang • {width}x{height} PNG")
+                }
+            },
+            Err(_) => "Gagal membaca PNG skin".to_string(),
+        },
+        Err(error) => format!("Skin tidak diimpor: {error}"),
+    };
+    if let Ok(mut label) = labels.get_single_mut() { **label = message; }
+}
+
 fn toggle_resource_packs(
     open_buttons: Query<&Interaction, (Changed<Interaction>, With<OpenResourcePacksButton>)>,
     close_buttons: Query<&Interaction, (Changed<Interaction>, With<CloseResourcePacksButton>)>,
@@ -237,10 +301,12 @@ fn start_game(
     mut started: ResMut<GameStarted>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    skin: Res<ActiveSkin>,
 ) {
     if started.0 || !buttons.iter().any(|interaction| *interaction == Interaction::Pressed) { return; }
     started.0 = true;
-    spawn_game_world(&mut commands, &mut meshes, &mut materials);
+    spawn_game_world(&mut commands, &mut meshes, &mut materials, &mut images, &skin);
     setup_touch_controls(&mut commands);
     for entity in &menu { commands.entity(entity).despawn_recursive(); }
     for entity in &menu_camera { commands.entity(entity).despawn(); }
