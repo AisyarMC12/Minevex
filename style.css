@@ -307,3 +307,6 @@ html[data-theme="material"] #theme-picker option{background:#202923;color:#e1e9d
 .github-nav:hover{transform:translateY(-2px);background:rgba(190,255,190,.17);border-color:rgba(190,255,190,.65);color:var(--green)}
 html[data-theme="material"] .github-nav{background:#29352d;border-color:#59665b;box-shadow:none;backdrop-filter:none;color:#e1e9df}
 @media(max-width:760px){.github-nav{width:42px;height:42px;flex-basis:42px;margin-left:10px}}
+
+/* GitHub is a circular item inside the main navigation row */
+.links .github-nav{flex:0 0 38px;width:38px;height:38px;margin:0;align-self:center}
