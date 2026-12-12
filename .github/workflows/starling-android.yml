@@ -147,7 +147,20 @@ jobs:
         run: |
           python3 packaging/android/build_apk.py --abi "$ABI" --profile "$PROFILE"
           mv target/android/starling-0.9.2-arm64-v8a.apk target/android/minevex-0.9.2-arm64-v8a.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging target/android/minevex-0.9.2-arm64-v8a.apk | grep -E "package: name='com.minevex.game'|application-label:'Minevex'"
+          APK="target/android/minevex-0.9.2-arm64-v8a.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.minevex.game'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "application-label:'Minevex'"
+
+      - name: Verify APK signature and certificate
+        working-directory: starling-upstream
+        run: |
+          set -euo pipefail
+          APK="target/android/minevex-0.9.2-arm64-v8a.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          echo "APK package and signing certificate verified."
 
       - name: Upload Minevex APK
         uses: actions/upload-artifact@v4
