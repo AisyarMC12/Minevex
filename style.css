@@ -321,3 +321,12 @@ html[data-theme="material"] .github-nav{background:#29352d;border-color:#59665b;
  .nav>.theme-picker-wrap{order:3;margin-left:0;margin-right:0}
  .nav>.brand{order:1}
 }
+
+
+/* Persistent navbar: stays attached to the top while the page scrolls */
+header{
+ position:sticky!important;
+ top:0!important;
+ z-index:100!important;
+ width:100%;
+}
