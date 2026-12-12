@@ -1,0 +1,136 @@
+name: Minevex native mods
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/native-mods.yml"
+      - ".github/workflows/starling-android.yml"
+      - ".gitmodules"
+      - "starling-upstream"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: minevex-native-mods
+  cancel-in-progress: true
+
+jobs:
+  build-native-mods:
+    name: Build bundled native mods (ARM64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      NATIVE_CACHE: ${{ github.workspace }}/../native-cache
+      PROFILE: quick
+      ABI: arm64-v8a
+      NATIVE_LIBRARY_ONLY: "1"
+    steps:
+      - name: Checkout Minevex and Starling source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Checkout pinned Starling Extras mod bundles
+        uses: actions/checkout@v4
+        with:
+          repository: CihuyAkz/Starling-Extras
+          ref: 71703afd38e19bf977b4b45088ea6ab491ffe8e4
+          path: tools
+          persist-credentials: false
+
+      - name: Set up Python and Java
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "build-tools;35.0.0" "platforms;android-36" "ndk;28.2.13676358" >/dev/null
+
+      - name: Install Rust Android target and cargo-ndk
+        run: |
+          rustup toolchain install stable --profile minimal --component rust-src --target aarch64-linux-android
+          rustup default stable
+          cargo install cargo-ndk --version 3.5.4 --locked
+
+      - name: Prepare build memory
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 12G "$RUNNER_TEMP/native-mods.swap"
+          sudo chmod 600 "$RUNNER_TEMP/native-mods.swap"
+          sudo mkswap "$RUNNER_TEMP/native-mods.swap" >/dev/null
+          sudo swapon "$RUNNER_TEMP/native-mods.swap"
+          echo "CARGO_BUILD_JOBS=3" >> "$GITHUB_ENV"
+
+      - name: Align source version and Minevex release lookup
+        working-directory: starling-upstream
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          build = Path("packaging/android/build_apk.py")
+          code = build.read_text(encoding="utf-8")
+          old = 'VERSION_NAME = "0.9.0"'
+          assert old in code, "Unexpected Starling version; update Minevex release pin deliberately"
+          build.write_text(code.replace(old, 'VERSION_NAME = "0.9.2"', 1), encoding="utf-8")
+
+          releases = Path("crates/sunrise-client/src/starling_releases.rs")
+          code = releases.read_text(encoding="utf-8")
+          old = 'pub const REPOSITORIES: [&str; 2] = ["starling-client/starling", "JuanLuci/starling"];'
+          assert old in code, "Native build repository list changed"
+          new = 'pub const REPOSITORIES: [&str; 3] = ["AisyarMC12/Minevex", "starling-client/starling", "JuanLuci/starling"];'
+          releases.write_text(code.replace(old, new, 1), encoding="utf-8")
+          PY
+          git config user.name "Minevex Build"
+          git config user.email "actions@users.noreply.github.com"
+          git add packaging/android/build_apk.py crates/sunrise-client/src/starling_releases.rs
+          git commit -m "Prepare Minevex native mod build metadata"
+
+      - name: Build the pre-approved native mod set
+        run: |
+          set -euo pipefail
+          bundles=()
+          while IFS= read -r line; do
+            line="${line%%#*}"
+            for id in $line; do
+              [ -n "$id" ] && bundles+=("tools/native-mods/$id/mixins/$id")
+            done
+          done < tools/native-mods/prebuilt.txt
+          test "${#bundles[@]}" -gt 0
+          bash tools/packaging/android/native_build.sh starling-upstream out "${bundles[@]}"
+          NAME=$(python3 - <<'PY'
+          import json
+          data = json.load(open("out/build.json", encoding="utf-8"))
+          ids = sorted(m["id"] for m in data["mods"])
+          print("v" + data["version"] + "__" + "__".join(ids))
+          PY
+          )
+          mv out/libhorizon_android.so "out/$NAME.so"
+          mv out/build.json "out/$NAME.json"
+          echo "NATIVE_BUILD_NAME=$NAME" >> "$GITHUB_ENV"
+          ls -lh "out/$NAME.so" "out/$NAME.json"
+
+      - name: Publish native mod build for Minevex
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view native-builds --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload native-builds out/"$NATIVE_BUILD_NAME".so out/"$NATIVE_BUILD_NAME".json \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create native-builds out/"$NATIVE_BUILD_NAME".so out/"$NATIVE_BUILD_NAME".json \
+              --repo "$GITHUB_REPOSITORY" --title "Minevex native mod builds" \
+              --notes "Prebuilt, reviewed Starling native mods for Minevex 0.9.2 (ARM64). Native mods are selected in Mods and take effect on the next game start." \
+              --prerelease --latest=false
+          fi
