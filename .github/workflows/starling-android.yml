@@ -1,4 +1,4 @@
-name: Minevex - Android ARM64
+name: Minevex - Android ARM64 + ARMv7
 
 on:
   workflow_dispatch:
@@ -9,12 +9,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: minevex-android-arm64
+  group: minevex-android-all-arm
   cancel-in-progress: true
 
 jobs:
   build-minevex:
-    name: Build Minevex (Starling v0.9.2 / ARM64)
+    name: Build Minevex (Starling v0.9.2 / ARM64 + 32-bit ARM)
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -101,14 +101,14 @@ jobs:
       - name: Install Rust Android target and cargo-ndk
         working-directory: starling-upstream
         run: |
-          bash tools/ci/rustup_install.sh --profile minimal --component rust-src --target aarch64-linux-android
+          bash tools/ci/rustup_install.sh --profile minimal --component rust-src --target aarch64-linux-android --target armv7-linux-androideabi
           cargo install cargo-ndk --version 3.5.4 --locked
 
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
           work-dir: starling-upstream
-          shared-key: minevex-starling-v0.9.2-arm64
+          shared-key: minevex-starling-v0.9.2-armv7-arm64
 
       - name: Prepare native game libraries
         working-directory: starling-upstream
@@ -138,19 +138,22 @@ jobs:
             echo "SUNRISE_ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
-      - name: Build Minevex APK
+      - name: Build Minevex APKs (ARM64 + ARMv7)
         working-directory: starling-upstream
         env:
-          ABI: arm64-v8a
           PROFILE: quick
           RUSTFLAGS: -C prefer-dynamic
         run: |
-          python3 packaging/android/build_apk.py --abi "$ABI" --profile "$PROFILE"
-          mv target/android/starling-0.9.2-arm64-v8a.apk target/android/minevex-0.9.2-arm64-v8a.apk
-          APK="target/android/minevex-0.9.2-arm64-v8a.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.minevex.game'"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "application-label:'Minevex'"
+          set -euo pipefail
+          for ABI in arm64-v8a armeabi-v7a; do
+            echo "Building Minevex for $ABI"
+            python3 packaging/android/build_apk.py --abi "$ABI" --profile "$PROFILE"
+            mv "target/android/starling-0.9.2-${ABI}.apk" "target/android/minevex-0.9.2-${ABI}.apk"
+            APK="target/android/minevex-0.9.2-${ABI}.apk"
+            test -s "$APK"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.minevex.game'"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "application-label:'Minevex'"
+          done
 
       - name: Verify APK signature and certificate
         working-directory: starling-upstream
@@ -166,7 +169,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: minevex-0.9.2-arm64
-          path: starling-upstream/target/android/minevex-0.9.2-arm64-v8a.apk
+          path: |
+            starling-upstream/target/android/minevex-0.9.2-arm64-v8a.apk
+            starling-upstream/target/android/minevex-0.9.2-armeabi-v7a.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -175,11 +180,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view minevex-0.9.2 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload minevex-0.9.2 starling-upstream/target/android/minevex-0.9.2-arm64-v8a.apk --repo "${GITHUB_REPOSITORY}" --clobber
-            gh release edit minevex-0.9.2 --repo "${GITHUB_REPOSITORY}" --title "Minevex 0.9.2" --notes "Stable release of Minevex based on Starling 0.9.2. Android ARM64 build." --latest
+            gh release upload minevex-0.9.2 starling-upstream/target/android/minevex-0.9.2-arm64-v8a.apk starling-upstream/target/android/minevex-0.9.2-armeabi-v7a.apk --repo "${GITHUB_REPOSITORY}" --clobber
+            gh release edit minevex-0.9.2 --repo "${GITHUB_REPOSITORY}" --title "Minevex 0.9.2" --notes "Stable release of Minevex based on Starling 0.9.2. Android ARM64 and ARMv7 (32-bit) builds." --latest
           else
             gh release create minevex-0.9.2 \
               starling-upstream/target/android/minevex-0.9.2-arm64-v8a.apk \
+              starling-upstream/target/android/minevex-0.9.2-armeabi-v7a.apk \
               --repo "${GITHUB_REPOSITORY}" \
               --title "Minevex 0.9.2" \
               --notes "Stable release of Minevex based on Starling 0.9.2. Android ARM64 build." \
