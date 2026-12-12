@@ -82,8 +82,24 @@ jobs:
           assert old_id in code and old_label in code, "Starling branding constants changed; review required"
           code = code.replace(old_id, 'APPLICATION_ID = "com.minevex.game"', 1)
           code = code.replace(old_label, 'LABEL = "Minevex"', 1)
+          # Keep the APK version aligned with native-mod build metadata and release asset names.
+          old_version = 'VERSION_NAME = "0.9.0"'
+          assert old_version in code, "Starling version constant changed; review required"
+          code = code.replace(old_version, 'VERSION_NAME = "0.9.2"', 1)
           script.write_text(code, encoding="utf-8")
-          print("Minevex package ID, app label, and original icon applied.")
+
+          # Native-mod builds are published in Minevex, not the upstream Starling repositories.
+          releases = root / "crates/sunrise-client/src/starling_releases.rs"
+          release_code = releases.read_text(encoding="utf-8")
+          old_repositories = 'pub const REPOSITORIES: [&str; 2] = ["starling-client/starling", "JuanLuci/starling"];'
+          assert old_repositories in release_code, "Native build repository list changed; review required"
+          release_code = release_code.replace(
+              old_repositories,
+              'pub const REPOSITORIES: [&str; 3] = ["AisyarMC12/Minevex", "starling-client/starling", "JuanLuci/starling"];',
+              1,
+          )
+          releases.write_text(release_code, encoding="utf-8")
+          print("Minevex branding, version 0.9.2, and Minevex native-build release source applied.")
           PY
 
       - name: Verify Java ZIP and Bedrock MCpack import rules
