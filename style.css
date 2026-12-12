@@ -176,3 +176,37 @@ footer{border-color:rgba(230,255,225,.14);color:#9eae9b}
 }
 .mobile-dock .comment-mark{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px}
 .mobile-dock .comment-mark svg{display:block;width:22px;height:22px;overflow:visible}
+
+
+/* Theme selector */
+.theme-picker-wrap{display:flex;align-items:center;gap:7px;margin-left:auto;margin-right:14px;color:var(--muted);font-size:11px;white-space:nowrap}
+.theme-picker-wrap label{font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+#theme-picker{appearance:none;-webkit-appearance:none;max-width:150px;padding:9px 30px 9px 12px;border:1px solid rgba(230,255,224,.25);border-radius:999px;background:rgba(220,255,215,.09);color:var(--text);font:12px 'Space Grotesk',sans-serif;cursor:pointer;outline:none}
+#theme-picker option{background:#172018;color:#f3f8ef}
+#theme-picker:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:760px){.theme-picker-wrap{margin-left:auto;margin-right:0}.theme-picker-wrap label{display:none}#theme-picker{max-width:132px;padding:9px 25px 9px 10px;font-size:11px}}
+
+/* Material Design 3 appearance */
+:root[data-theme="material"]{color-scheme:dark;--bg:#141a16;--panel:#202923;--line:#414b43;--muted:#bdcbbd;--text:#e1e9df;--green:#a8d5ad;--lime:#c3e9c6}
+html[data-theme="material"]{background:#141a16}
+html[data-theme="material"] body{background:#141a16;color:var(--text)}
+html[data-theme="material"] body:before{display:none}
+html[data-theme="material"] header{background:#202923;border-bottom:1px solid #414b43;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="material"] .mark{background:#a8d5ad;color:#183820;border-radius:12px;box-shadow:none}
+html[data-theme="material"] .btn{background:#a8d5ad;color:#183820;border:0;border-radius:999px;box-shadow:none}
+html[data-theme="material"] .btn.ghost{background:#29352d;color:#e1e9df;border:1px solid #59665b;box-shadow:none;backdrop-filter:none}
+html[data-theme="material"] .card,html[data-theme="material"] .terminal,html[data-theme="material"] .roadmap,html[data-theme="material"] .comments-panel,html[data-theme="material"] .callout{background:#202923;border:1px solid #414b43;border-radius:16px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="material"] .card:hover{background:#29372e;border-color:#a8d5ad;transform:translateY(-2px)}
+html[data-theme="material"] .eyebrow,html[data-theme="material"] .hero-meta{background:#202923;border:1px solid #414b43;border-radius:12px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="material"] .callout{background:#26372b;border-color:#536b56}
+html[data-theme="material"] .phase{background:#202923}
+html[data-theme="material"] .termbar{background:#29352d}
+html[data-theme="material"] .termcontent{background:#171e19}
+html[data-theme="material"] .starling-notice{background:#26372b;border-bottom:1px solid #536b56;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="material"] .starling-notice button{background:#344638;border-color:#617765}
+html[data-theme="material"] .mobile-dock{background:#202923;border:1px solid #59665b;border-radius:20px;box-shadow:0 8px 24px #0005;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html[data-theme="material"] .mobile-dock a{color:#e1e9df}
+html[data-theme="material"] .mobile-dock a:active,html[data-theme="material"] .mobile-dock a:focus{background:#344638}
+html[data-theme="material"] .hero:after{border-color:#a8d5ad22;box-shadow:0 0 0 55px #a8d5ad0c,0 0 0 110px #a8d5ad08}
+html[data-theme="material"] #theme-picker{background:#29352d;border-color:#59665b;color:#e1e9df}
+html[data-theme="material"] #theme-picker option{background:#202923;color:#e1e9df}
