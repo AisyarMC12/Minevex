@@ -102,6 +102,30 @@ jobs:
         working-directory: starling-upstream
         run: python3 tools/android_native_sdk.py prepare
 
+      - name: Configure permanent Minevex signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::One or more Minevex Android signing secrets are missing."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/minevex-release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          keytool -certreq -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -alias "$ANDROID_KEY_ALIAS" -file "$RUNNER_TEMP/minevex-signing-check.csr" >/dev/null
+          {
+            echo "HORIZON_ANDROID_KEYSTORE=$KEYSTORE"
+            echo "HORIZON_ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "HORIZON_ANDROID_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "HORIZON_ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
       - name: Build Minevex APK
         working-directory: starling-upstream
         env:
