@@ -86,26 +86,21 @@ jobs:
           print("Minevex package ID, app label, and original icon applied.")
           PY
 
-      - name: Support Java-compatible MCpack imports
+      - name: Keep Java ZIP and Bedrock MCpack imports separate
         working-directory: starling-upstream
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           path = Path("crates/sunrise-client/src/import.rs")
           code = path.read_text(encoding="utf-8")
-          pattern = r'    if matches!\(\s*ext\.as_str\(\),\s*"mcpack" \| "mcaddon" \| "mcworld" \| "mctemplate"\s*\) \{\s*return \(Kind::Bedrock, String::new\(\)\);\s*\}'
-          replacement = '    if matches!(ext.as_str(), "mcaddon" | "mcworld" | "mctemplate") {\n        return (Kind::Bedrock, String::new());\n    }'
-          code, count = re.subn(pattern, replacement, code, count=1)
-          if count != 1:
-              raise SystemExit("MCpack classifier changed upstream; refusing an unsafe patch")
-          marker = '    (Kind::Unknown, String::new())'
+          marker = '    if matches!(ext.as_str(), "mcpack" | "mcaddon" | "mcworld" | "mctemplate") {'
           if marker not in code:
-              raise SystemExit("Import classifier ending changed upstream; refusing an unsafe patch")
-          code = code.replace(marker, '    if ext == "mcpack" {\n        return (Kind::Bedrock, String::new());\n    }\n' + marker, 1)
-          path.write_text(code, encoding="utf-8")
-          print("Java MCpack archives with pack.mcmeta now use the ZIP resource-pack importer.")
+              raise SystemExit("Bedrock extension classifier changed upstream; refusing an unsafe patch")
+          # .mcpack always follows the Bedrock import path. Java resource packs remain .zip.
+          if 'ext.as_str(), "mcpack" | "mcaddon" | "mcworld" | "mctemplate"' not in code:
+              raise SystemExit("Could not verify Bedrock MCpack classification")
+          print("Import rule verified: .zip = Java resource pack; .mcpack = Bedrock pack.")
           PY
 
       - name: Install Rust Android target and cargo-ndk
