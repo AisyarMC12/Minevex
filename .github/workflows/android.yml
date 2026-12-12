@@ -48,22 +48,31 @@ jobs:
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
 
-      - name: Generate temporary CI signing key
+      - name: Configure permanent Minevex signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          KEYSTORE="$RUNNER_TEMP/minevex-ci.keystore"
-          STORE_PASSWORD="$(openssl rand -hex 24)"
-          keytool -genkeypair -noprompt -v \
-            -keystore "$KEYSTORE" \
-            -storepass "$STORE_PASSWORD" \
-            -keypass "$STORE_PASSWORD" \
-            -alias minevex-ci \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Minevex CI, O=Minevex, C=ID"
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD repository secret."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/minevex-release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
           echo "CARGO_APK_RELEASE_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
-          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build release APK
         run: cargo apk build --release --target aarch64-linux-android
+
+      - name: Verify APK signature
+        run: |
+          APK="$(find target -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          apksigner verify --verbose --print-certs "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
