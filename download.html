@@ -39,6 +39,14 @@
    link.setAttribute('aria-label','Download Minevex '+cfg.label);
   });
  }catch(error){
-  configs.forEach(cfg=>setUnavailable(cfg,'Gagal memuat daftar APK: '+error.message));
+  // Fallback agar tombol download tetap berfungsi saat kuota GitHub API habis (403).
+  const stableArm64='https://github.com/AisyarMC12/Minevex/releases/download/minevex-0.9.2/minevex-0.9.2-arm64-v8a.apk';
+  const info64=document.getElementById('release-64-info');
+  const link64=document.getElementById('release-64-link');
+  info64.textContent='Minevex 0.9.2 · ARM64 · Rilis stabil (mode cadangan; API sedang membatasi permintaan).';
+  link64.href=stableArm64;
+  link64.textContent='Download 64-bit ↓';
+  link64.setAttribute('aria-label','Download Minevex 64-bit ARM64');
+  setUnavailable(configs[0],'APK 32-bit belum tersedia pada rilis stabil. Coba lagi nanti atau lihat semua Releases.');
  }
 })();</script></main><footer><div class="wrap foot"><span>© 2026 Minevex Project · Built with curiosity.</span><span><a href="index.html">Beranda</a> · <a href="https://github.com/AisyarMC12/Minevex">GitHub</a></span></div></footer><nav class="mobile-dock" aria-label="Navigasi cepat"><a href="index.html"><span>⌂</span><span>Beranda</span></a><a href="about.html"><span>◈</span><span>Tentang</span></a><a href="tech.html"><span>⚙</span><span>Teknologi</span></a><a href="download.html"><span>↓</span><span>Unduh</span></a><a href="comments.html"><span class="comment-mark" aria-label="Komentar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C7.03 3 3 6.58 3 11c0 2.2 1.02 4.19 2.7 5.62L5 21l4.65-2.1c.75.2 1.54.3 2.35.3 4.97 0 9-3.58 9-8s-4.03-8.2-9-8.2Z"/><circle cx="8" cy="11" r="1.15" fill="#0b100d"/><circle cx="12" cy="11" r="1.15" fill="#0b100d"/><circle cx="16" cy="11" r="1.15" fill="#0b100d"/></svg></span><span>Komentar</span></a></nav></body></html>
