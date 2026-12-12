@@ -188,6 +188,6 @@ jobs:
               starling-upstream/target/android/minevex-0.9.2-armeabi-v7a.apk \
               --repo "${GITHUB_REPOSITORY}" \
               --title "Minevex 0.9.2" \
-              --notes "Stable release of Minevex based on Starling 0.9.2. Android ARM64 build." \
+              --notes "Stable release of Minevex based on Starling 0.9.2. Android ARM64 and ARMv7 (32-bit) builds." \
               --latest
           fi
