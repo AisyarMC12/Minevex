@@ -86,21 +86,16 @@ jobs:
           print("Minevex package ID, app label, and original icon applied.")
           PY
 
-      - name: Keep Java ZIP and Bedrock MCpack imports separate
+      - name: Verify Java ZIP and Bedrock MCpack import rules
         working-directory: starling-upstream
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          path = Path("crates/sunrise-client/src/import.rs")
-          code = path.read_text(encoding="utf-8")
-          marker = '    if matches!(ext.as_str(), "mcpack" | "mcaddon" | "mcworld" | "mctemplate") {'
-          if marker not in code:
-              raise SystemExit("Bedrock extension classifier changed upstream; refusing an unsafe patch")
-          # .mcpack always follows the Bedrock import path. Java resource packs remain .zip.
-          if 'ext.as_str(), "mcpack" | "mcaddon" | "mcworld" | "mctemplate"' not in code:
-              raise SystemExit("Could not verify Bedrock MCpack classification")
-          print("Import rule verified: .zip = Java resource pack; .mcpack = Bedrock pack.")
+          code = Path("crates/sunrise-client/src/import.rs").read_text(encoding="utf-8")
+          assert '"mcpack" | "mcaddon" | "mcworld" | "mctemplate"' in code, "Bedrock .mcpack classification missing"
+          assert 'found("pack.mcmeta")' in code, "Java ZIP pack.mcmeta classification missing"
+          print("Verified: .zip Java resource packs; .mcpack Bedrock content.")
           PY
 
       - name: Install Rust Android target and cargo-ndk
